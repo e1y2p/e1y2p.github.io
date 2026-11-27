@@ -161,6 +161,23 @@
     .promo .box { display: flex; gap: 10px; background: var(--panel); padding: 14px; border-radius: 12px; }
     .promo button { font-size: 2.4rem; background: #e8edf2; color: #111; width: 64px; height: 64px; padding: 0; }
  
+    .authscreen { display: none; position: fixed; inset: 0; z-index: 100; background: var(--bg); overflow-y: auto; align-items: center; justify-content: center; padding: 20px; }
+    .authscreen.show { display: flex; }
+    .authbox { width: 100%; max-width: 400px; background: var(--panel); border-radius: 14px; padding: 26px 22px; box-shadow: 0 12px 50px rgba(0,0,0,.45); }
+    .authbox .alogo { font-size: 2rem; font-weight: 800; text-align: center; letter-spacing: -1px; }
+    .authbox .alogo b { color: var(--green); }
+    .authbox .asub { text-align: center; color: var(--muted); font-size: .88rem; margin: 4px 0 18px; }
+    .authtabs { display: flex; background: #1f1d1b; border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+    .authtabs button { flex: 1; background: transparent; padding: 10px; color: var(--muted); }
+    .authtabs button.active { background: #3d3a37; color: #fff; }
+    .authbox input { width: 100%; margin-bottom: 10px; padding: 13px 12px; }
+    .authbox .primary { margin-top: 4px; }
+    .authbox .gbtn { width: 100%; margin-top: 10px; background: #fff; color: #222; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px; }
+    .authbox .gbtn b { color: #4285f4; font-size: 1.1rem; }
+    .authbox .or { text-align: center; color: var(--muted); font-size: .8rem; margin: 14px 0 4px; }
+    .authbox .linkbtn { background: transparent; color: var(--muted); font-weight: 600; text-decoration: underline; padding: 8px; width: 100%; font-size: .85rem; }
+    .autherr { color: #ff8a80; font-size: .86rem; min-height: 1.2em; margin: 2px 0 6px; line-height: 1.4; }
+    .autherr.ok { color: #9ad36a; }
     @media (max-width: 1050px) {
       .play-grid { grid-template-columns: 1fr; }
       .boardcol { width: 100%; }
@@ -407,9 +424,32 @@
             </select>
             <div class="glabel">Ses</div>
             <button id="btnSound">🔊 Ses</button>
+            <div class="glabel">Hesap</div>
+            <div class="hint" id="authInfo" style="margin-bottom:8px">—</div>
+            <button id="btnSignOut" class="danger">Çıkış yap</button>
           </div>
         </div>
       </section>
+    </div>
+  </div>
+ 
+  <div id="authScreen" class="authscreen">
+    <div class="authbox">
+      <div class="alogo">♞ mit<b>.chess</b></div>
+      <div class="asub">Giriş yap, maç yap, Elo kazan.</div>
+      <div class="authtabs">
+        <button id="tabLogin" class="active">Giriş yap</button>
+        <button id="tabRegister">Kayıt ol</button>
+      </div>
+      <input id="authName" type="text" placeholder="Kullanıcı adı" maxlength="20" autocomplete="nickname" style="display:none" />
+      <input id="authEmail" type="email" placeholder="E-posta" autocomplete="email" />
+      <input id="authPass" type="password" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password" />
+      <div id="authErr" class="autherr"></div>
+      <button id="btnAuthSubmit" class="primary" style="margin-top:0;font-size:1.05rem">Giriş yap</button>
+      <button id="btnForgot" class="linkbtn">Şifremi unuttum</button>
+      <div class="or">veya</div>
+      <button id="btnGoogle" class="gbtn"><b>G</b> Google ile devam et</button>
+      <button id="btnGuest" class="linkbtn">Misafir olarak devam et</button>
     </div>
   </div>
  
@@ -417,7 +457,7 @@
  
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
     import { getDatabase, ref, set, push, get, update, remove, onValue, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
     import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.0.0-beta.8/+esm";
  
@@ -1502,9 +1542,9 @@
       log(`Meydan okuma gönderildi: ${state.users?.[tid]?.username || tid} (${TIME_CONTROLS[el.timeControl.value].label})`);
     }
  
-    async function initUser() {
-      const cred = await signInAnonymously(auth);
-      state.userId = cred.user.uid;
+    async function initUser(user) {
+      state.userId = user.uid;
+      $("authInfo").textContent = user.isAnonymous ? "Misafir hesabı (çıkış yapınca bu hesaba geri dönemezsin)" : (user.email || "Google hesabı");
  
       onValue(ref(db, ".info/serverTimeOffset"), (s) => { state.serverOffset = s.val() || 0; });
  
@@ -1514,8 +1554,12 @@
         state.username = snap.val().username || state.username;
       } else {
         const def = `Oyuncu_${state.userId.slice(0, 4)}`;
-        const typed = cleanName(window.prompt("mit.chess'e hoş geldin! Kullanıcı adını seç:", def) || "");
-        state.username = typed || def;
+        const base = cleanName(state.pendingName || user.displayName || "");
+        if (base) state.username = base;
+        else if (user.isAnonymous) {
+          const typed = cleanName(window.prompt("mit.chess'e hoş geldin! Kullanıcı adını seç:", def) || "");
+          state.username = typed || def;
+        } else state.username = cleanName((user.email || "").split("@")[0]) || def;
         await set(uRef, {
           username: state.username, elo: 1200, puzzleRating: 1200, puzzlesSolved: 0,
           wins: 0, losses: 0, draws: 0, gamesPlayed: 0, achievements: {}
@@ -2059,8 +2103,98 @@
     renderAll();
     setInterval(tick, 250);
     tick();
+    /* ------------------------------------------------------------------ */
+    /*  GİRİŞ EKRANI                                                       */
+    /* ------------------------------------------------------------------ */
+    const AUTH_ERR = {
+      "auth/invalid-email": "E-posta adresi geçersiz.",
+      "auth/missing-password": "Şifre gir.",
+      "auth/user-not-found": "Bu e-posta ile hesap yok. Kayıt ol sekmesini dene.",
+      "auth/wrong-password": "Şifre yanlış.",
+      "auth/invalid-credential": "E-posta ya da şifre yanlış.",
+      "auth/email-already-in-use": "Bu e-posta zaten kayıtlı. Giriş yap sekmesini dene.",
+      "auth/weak-password": "Şifre en az 6 karakter olmalı.",
+      "auth/too-many-requests": "Çok fazla deneme yapıldı, biraz bekleyip tekrar dene.",
+      "auth/network-request-failed": "İnternet bağlantısı yok.",
+      "auth/popup-blocked": "Tarayıcı açılır pencereyi engelledi. Pencerelere izin ver ve tekrar dene.",
+      "auth/unauthorized-domain": "Bu site Firebase'de yetkili alan adları arasında değil (Authentication → Settings → Authorized domains).",
+      "auth/operation-not-allowed": "Bu giriş yöntemi Firebase'de açık değil (Authentication → Sign-in method)."
+    };
+    const authMsg = (e) => AUTH_ERR[e.code] || `Hata: ${e.code || e.message}`;
+    let authMode = "login";
+    function setAuthMode(m) {
+      authMode = m;
+      $("tabLogin").classList.toggle("active", m === "login");
+      $("tabRegister").classList.toggle("active", m === "register");
+      $("authName").style.display = m === "register" ? "" : "none";
+      $("btnForgot").style.display = m === "login" ? "" : "none";
+      $("btnAuthSubmit").textContent = m === "register" ? "Hesap oluştur" : "Giriş yap";
+      $("authPass").autocomplete = m === "register" ? "new-password" : "current-password";
+      authSay("");
+    }
+    function authSay(t, ok = false) { const e = $("authErr"); e.textContent = t; e.classList.toggle("ok", ok); }
+    function authBusy(b) { ["btnAuthSubmit", "btnGoogle", "btnGuest", "btnForgot"].forEach((id) => { $(id).disabled = b; }); }
+ 
     if (FIREBASE_READY) {
-      initUser().catch((err) => log(`Başlatma hatası: ${err.message}`));
+      $("tabLogin").addEventListener("click", () => setAuthMode("login"));
+      $("tabRegister").addEventListener("click", () => setAuthMode("register"));
+ 
+      $("btnAuthSubmit").addEventListener("click", async () => {
+        const email = $("authEmail").value.trim(), pass = $("authPass").value;
+        if (!email || !pass) { authSay("E-posta ve şifre gir."); return; }
+        let name = "";
+        if (authMode === "register") {
+          name = cleanName($("authName").value);
+          if (!name) { authSay("Bir kullanıcı adı yaz."); return; }
+          state.pendingName = name;
+        }
+        authSay(""); authBusy(true);
+        try {
+          if (authMode === "register") {
+            const cred = await createUserWithEmailAndPassword(auth, email, pass);
+            try { await updateProfile(cred.user, { displayName: name }); } catch (_) {}
+          } else {
+            await signInWithEmailAndPassword(auth, email, pass);
+          }
+        } catch (e) { authSay(authMsg(e)); state.pendingName = null; }
+        finally { authBusy(false); }
+      });
+      $("authPass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnAuthSubmit").click(); });
+ 
+      $("btnGoogle").addEventListener("click", async () => {
+        authSay(""); authBusy(true);
+        try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+        catch (e) { if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") authSay(authMsg(e)); }
+        finally { authBusy(false); }
+      });
+ 
+      $("btnGuest").addEventListener("click", async () => {
+        authSay(""); authBusy(true);
+        try { await signInAnonymously(auth); } catch (e) { authSay(authMsg(e)); }
+        finally { authBusy(false); }
+      });
+ 
+      $("btnForgot").addEventListener("click", async () => {
+        const email = $("authEmail").value.trim();
+        if (!email) { authSay("Önce e-posta adresini yaz."); return; }
+        try { await sendPasswordResetEmail(auth, email); authSay("Şifre sıfırlama bağlantısı e-postana gönderildi.", true); }
+        catch (e) { authSay(authMsg(e)); }
+      });
+ 
+      $("btnSignOut").addEventListener("click", async () => {
+        if (!confirm("Çıkış yapmak istiyor musun?")) return;
+        try { await signOut(auth); } catch (_) {}
+        location.reload();
+      });
+ 
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          $("authScreen").classList.remove("show");
+          if (!state.userId) initUser(user).catch((err) => log(`Başlatma hatası: ${err.message}`));
+        } else {
+          $("authScreen").classList.add("show");
+        }
+      });
     } else {
       el.profileInfo.textContent = "Çevrimdışı mod: Firebase ayarları doldurulmadı.";
       log("Firebase ayarları (apiKey, authDomain, messagingSenderId, appId) doldurulmadı. Bot, bulmaca ve analiz tahtası çalışır; online özellikler kapalı.");
