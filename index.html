@@ -16,7 +16,7 @@
     code { background: #1f1d1b; padding: 2px 6px; border-radius: 4px; font-size: .78rem; word-break: break-all; }
     h2 { font-size: 1.05rem; margin-bottom: 12px; }
     h3 { font-size: .82rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 8px; }
- 
+
     button { cursor: pointer; font: inherit; color: var(--text); background: #3d3a37; border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: .9rem; }
     button:hover { filter: brightness(1.15); }
     button:active { transform: translateY(1px); }
@@ -29,7 +29,7 @@
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
     .row > input { flex: 1; }
     .hint { font-size: .8rem; color: var(--muted); line-height: 1.5; }
- 
+
     /* ---------- Genel yerleşim ---------- */
     .app { display: flex; min-height: 100vh; }
     .nav { width: 196px; flex-shrink: 0; background: #211f1c; border-right: 1px solid #1a1917; padding: 14px 8px; position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
@@ -41,7 +41,7 @@
     .nav-item.active { background: #2f2d2a; color: #fff; }
     .badge-n { background: #d93636; color: #fff; border-radius: 10px; font-size: .7rem; padding: 1px 6px; min-width: 18px; text-align: center; margin-left: auto; }
     .badge-n:empty { display: none; }
- 
+
     .main { flex: 1; min-width: 0; padding: 18px 22px 40px; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; max-width: 1100px; margin-left: auto; margin-right: auto; }
     .topbar h1 { font-size: 1.3rem; }
@@ -49,12 +49,12 @@
     .logo-m b { color: var(--green); }
     .userchip { display: flex; align-items: center; gap: 8px; background: var(--panel); padding: 6px 12px 6px 6px; border-radius: 22px; font-size: .88rem; font-weight: 700; cursor: pointer; }
     .userchip small { color: var(--muted); font-weight: 600; }
- 
+
     .view { display: none; max-width: 1100px; margin: 0 auto; }
     .view.active { display: block; }
     .card { background: var(--panel); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
     .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
- 
+
     /* ---------- Oyna sayfası ---------- */
     .play-grid { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 20px; align-items: start; }
     .boardcol { display: flex; flex-direction: column; width: min(100%, calc(100vh - 215px)); min-width: 300px; justify-self: center; }
@@ -75,7 +75,7 @@
     .pclock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.5rem; background: #1f1d1b; color: #9d9c99; padding: 4px 12px; border-radius: 6px; min-width: 96px; text-align: right; }
     .bar.active .pclock { background: #fff; color: #262421; }
     .bar.low .pclock { background: #b33430; color: #fff; }
- 
+
     .board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: 100%; aspect-ratio: 1 / 1; border-radius: 4px; overflow: hidden; user-select: none; container-type: inline-size; touch-action: manipulation; }
     .sq { min-width: 0; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: clamp(1.7rem, 8vw, 3.4rem); font-size: 9.6cqw; }
     .sq.light { background: var(--light); }
@@ -94,13 +94,13 @@
     .sq.hint.cap::after { width: 92%; height: 92%; background: transparent; border: 5px solid rgba(20,23,28,.28); }
     .sq.selected { outline: 3px solid #f59f00; outline-offset: -3px; }
     .sq.premove { outline: 3px dashed #339af0; outline-offset: -3px; }
- 
+
     .result { display: none; position: absolute; inset: 0; background: rgba(0,0,0,.6); align-items: center; justify-content: center; z-index: 5; border-radius: 4px; padding: 12px; }
     .result.show { display: flex; }
     .result .rcard { background: var(--panel); border-radius: 12px; padding: 20px; text-align: center; max-width: 320px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
     .result .rtitle { font-size: 1.25rem; font-weight: 800; margin-bottom: 14px; line-height: 1.35; }
     .result .row { justify-content: center; margin: 0; }
- 
+
     .side { background: var(--panel); border-radius: 10px; overflow: hidden; }
     .sidehead { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
     .status { font-weight: 800; font-size: 1.02rem; min-height: 1.4em; }
@@ -111,7 +111,7 @@
     .tab.active { color: #fff; border-bottom-color: var(--green); background: var(--panel); }
     .tabpane { display: none; padding: 14px; }
     .tabpane.active { display: block; }
- 
+
     .glabel { font-size: .82rem; color: var(--muted); font-weight: 700; margin: 10px 0 6px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip { background: #3d3a37; padding: 10px 16px; border: 2px solid transparent; min-width: 70px; }
@@ -119,13 +119,13 @@
     details { background: var(--panel2); border-radius: 8px; margin-top: 10px; }
     summary { padding: 12px; cursor: pointer; font-weight: 700; font-size: .9rem; }
     details > div { padding: 0 12px 12px; }
- 
+
     .moves { background: #1f1d1b; border-radius: 8px; padding: 10px; font-size: .9rem; max-height: 320px; min-height: 120px; overflow-y: auto; line-height: 2; color: #c5ccd6; }
     .moves .no { color: #7c8594; margin-left: 8px; font-size: .8rem; }
     .moves .mv { cursor: pointer; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
     .moves .mv.cur { background: #55514d; color: #fff; }
     .log { background: #1f1d1b; border-radius: 8px; padding: 10px; font-size: .8rem; max-height: 320px; min-height: 120px; overflow-y: auto; color: #c5ccd6; line-height: 1.5; }
- 
+
     .list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: .9rem; max-height: 360px; overflow-y: auto; }
     .list li { background: var(--panel2); padding: 10px 12px; border-radius: 8px; }
     .list li.empty { color: var(--muted); background: transparent; padding: 6px 2px; }
@@ -140,7 +140,7 @@
     .elo { font-weight: 800; }
     .dot { position: absolute; right: -3px; bottom: -3px; width: 12px; height: 12px; border-radius: 50%; background: #6b6864; border: 2px solid var(--panel2); }
     .dot.on { background: #4cc764; }
- 
+
     .prof-head { display: flex; align-items: center; gap: 14px; }
     .prof-name { font-size: 1.3rem; font-weight: 800; }
     .badge { display: inline-block; background: #3d3a37; border-radius: 6px; padding: 3px 9px; font-size: .78rem; font-weight: 700; margin-top: 4px; }
@@ -155,12 +155,12 @@
     .badges { display: flex; flex-wrap: wrap; gap: 6px; }
     .badges span { font-size: .78rem; padding: 5px 10px; border-radius: 14px; background: #1f1d1b; color: #6b6864; font-weight: 700; }
     .badges span.on { background: #35402b; color: #b7e08a; }
- 
+
     .promo { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); align-items: center; justify-content: center; z-index: 80; }
     .promo.open { display: flex; }
     .promo .box { display: flex; gap: 10px; background: var(--panel); padding: 14px; border-radius: 12px; }
     .promo button { font-size: 2.4rem; background: #e8edf2; color: #111; width: 64px; height: 64px; padding: 0; }
- 
+
     .authscreen { display: none; position: fixed; inset: 0; z-index: 100; background: var(--bg); overflow-y: auto; align-items: center; justify-content: center; padding: 20px; }
     .authscreen.show { display: flex; }
     .authbox { width: 100%; max-width: 400px; background: var(--panel); border-radius: 14px; padding: 26px 22px; box-shadow: 0 12px 50px rgba(0,0,0,.45); }
@@ -207,14 +207,14 @@
       <button class="nav-item" data-view="leaders"><span class="ic">📊</span><span class="lb">Liderlik</span></button>
       <button class="nav-item" data-view="profile"><span class="ic">👤</span><span class="lb">Profil</span></button>
     </nav>
- 
+
     <div class="main">
       <div class="topbar">
         <div class="logo-m">♞ mit<b>.chess</b></div>
         <h1 id="pageTitle">Oyna</h1>
         <div class="userchip" id="userChip" title="Profil">Giriş yapılıyor…</div>
       </div>
- 
+
       <!-- ===================== OYNA ===================== -->
       <section id="view-play" class="view active">
         <div class="play-grid">
@@ -227,7 +227,7 @@
               </div>
               <div class="pclock" id="blackClock">03:00</div>
             </div>
- 
+
             <div class="boardwrap">
               <div id="board" class="board"></div>
               <div id="resultBox" class="result">
@@ -240,7 +240,7 @@
                 </div>
               </div>
             </div>
- 
+
             <div class="bar white" id="barWhite">
               <div class="avatar" id="whiteAvatar">♔</div>
               <div class="pinfo">
@@ -249,7 +249,7 @@
               </div>
               <div class="pclock" id="whiteClock">03:00</div>
             </div>
- 
+
             <div class="actions">
               <button id="btnReplayPrev" title="Önceki hamle">◀</button>
               <button id="btnReplayNext" title="Sonraki hamle">▶</button>
@@ -259,7 +259,7 @@
               <button id="btnCopyPgn">PGN</button>
             </div>
           </div>
- 
+
           <div class="side">
             <div class="sidehead">
               <div id="statusLine" class="status">Hoş geldin!</div>
@@ -271,7 +271,7 @@
               <button class="tab" data-tab="chat">Sohbet</button>
               <button class="tab" data-tab="log">Günlük</button>
             </div>
- 
+
             <div id="tab-new" class="tabpane active">
               <select id="timeControl" hidden>
                 <option value="bullet_1_0">1+0 Bullet</option>
@@ -288,9 +288,9 @@
               <div class="chips"><button class="chip" data-tc="blitz_3_0">3+0</button><button class="chip" data-tc="blitz_3_2">3+2</button><button class="chip" data-tc="blitz_5_0">5+0</button></div>
               <div class="glabel">⏱ Rapid</div>
               <div class="chips"><button class="chip" data-tc="rapid_10_0">10+0</button><button class="chip" data-tc="rapid_15_10">15+10</button></div>
- 
+
               <button id="btnFindMatch" class="primary">Oyna</button>
- 
+
               <h3>Bilgisayara karşı</h3>
               <div class="row">
                 <select id="botLevel" style="flex:1">
@@ -305,7 +305,7 @@
               </div>
               <button id="btnBotGame" class="wide">🤖 Bota karşı oyna</button>
               <button id="btnSolvePuzzle" class="wide ghost">🧩 Bulmaca çöz</button>
- 
+
               <details>
                 <summary>🔑 Özel oda (kodla arkadaşınla oyna)</summary>
                 <div>
@@ -329,11 +329,11 @@
                 </div>
               </details>
             </div>
- 
+
             <div id="tab-moves" class="tabpane">
               <div id="movesBox" class="moves"></div>
             </div>
- 
+
             <div id="tab-chat" class="tabpane">
               <ul id="chatList" class="list"></ul>
               <div class="row">
@@ -342,14 +342,14 @@
               </div>
               <div class="hint">Sohbet sadece online maçlarda çalışır.</div>
             </div>
- 
+
             <div id="tab-log" class="tabpane">
               <div id="logBox" class="log">Başlatılıyor...</div>
             </div>
           </div>
         </div>
       </section>
- 
+
       <!-- ===================== ARKADAŞLAR ===================== -->
       <section id="view-friends" class="view">
         <div class="cols">
@@ -380,7 +380,7 @@
           </div>
         </div>
       </section>
- 
+
       <!-- ===================== TURNUVA ===================== -->
       <section id="view-tourney" class="view">
         <div class="card">
@@ -394,7 +394,7 @@
           <div class="hint" style="margin-top:10px">Katıldıktan sonra online maç sonuçların otomatik işlenir: galibiyet 2 puan, üst üste ikinci galibiyetten sonra 4 puan, beraberlik 1 puan.</div>
         </div>
       </section>
- 
+
       <!-- ===================== LİDERLİK ===================== -->
       <section id="view-leaders" class="view">
         <div class="card">
@@ -402,7 +402,7 @@
           <ul id="leaderboardList" class="list" style="max-height:none"><li class="empty">Yükleniyor…</li></ul>
         </div>
       </section>
- 
+
       <!-- ===================== PROFİL ===================== -->
       <section id="view-profile" class="view">
         <div class="cols">
@@ -432,7 +432,7 @@
       </section>
     </div>
   </div>
- 
+
   <div id="authScreen" class="authscreen">
     <div class="authbox">
       <div class="alogo">♞ mit<b>.chess</b></div>
@@ -452,15 +452,15 @@
       <button id="btnGuest" class="linkbtn">Misafir olarak devam et</button>
     </div>
   </div>
- 
+
   <div id="promoModal" class="promo"></div>
- 
+
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
     import { getDatabase, ref, set, push, get, update, remove, onValue, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
     import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.0.0-beta.8/+esm";
- 
+
     /* ------------------------------------------------------------------ */
     /*  FIREBASE                                                           */
     /* ------------------------------------------------------------------ */
@@ -473,7 +473,7 @@
       messagingSenderId: "365008908414",
       appId: "1:365008908414:web:fb9bd763d2da402ae9e82f"
     };
- 
+
     // Yer tutucular doldurulmadıysa online özellikler kapalı kalır; bot, bulmaca ve analiz tahtası çalışır.
     const FIREBASE_READY = !Object.values(firebaseConfig).some((v) => String(v).startsWith("SENIN_"));
     let auth = null, db = null;
@@ -482,7 +482,7 @@
       auth = getAuth(app);
       db = getDatabase(app);
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  SABİTLER                                                           */
     /* ------------------------------------------------------------------ */
@@ -495,12 +495,12 @@
       rapid_10_0: { label: "10+0 Rapid", initialMs: 600000, incrementMs: 0 },
       rapid_15_10: { label: "15+10 Rapid", initialMs: 900000, incrementMs: 10000 }
     };
- 
+
     // Her iki renk de dolu sembol; renk CSS ile veriliyor. \uFE0E emoji görünümünü engeller.
     const PIECE_GLYPH = {
       k: "♚\uFE0E", q: "♛\uFE0E", r: "♜\uFE0E", b: "♝\uFE0E", n: "♞\uFE0E", p: "♟\uFE0E"
     };
- 
+
     const OPENINGS = [
       { moves: ["e4", "e5"], name: "Açık Oyun (1.e4 e5)" },
       { moves: ["e4", "e5", "f4"], name: "Kral Gambiti" },
@@ -519,7 +519,7 @@
       { moves: ["c4"], name: "İngiliz Açılışı" },
       { moves: ["Nf3"], name: "Réti Açılışı" }
     ];
- 
+
     const ACHIEVEMENTS = {
       first_game: { name: "İlk Maç", test: (u) => (u.gamesPlayed || 0) >= 1 },
       first_win: { name: "İlk Galibiyet", test: (u) => (u.wins || 0) >= 1 },
@@ -527,7 +527,7 @@
       puzzle_10: { name: "10 Bulmaca", test: (u) => (u.puzzlesSolved || 0) >= 10 },
       elo_1500: { name: "1500 Elo", test: (u) => (u.elo || 1200) >= 1500 }
     };
- 
+
     // Mat-in-1 bulmacaları: oynanan hamle mat yapıyorsa doğru sayılır.
     const PUZZLES = [
       { title: "Arka sıra matı", fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1" },
@@ -536,17 +536,17 @@
       { title: "Çoban matı", fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4" },
       { title: "Aptal matı (siyah oynar)", fen: "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2" }
     ];
- 
+
     /* ------------------------------------------------------------------ */
     /*  YARDIMCILAR                                                        */
     /* ------------------------------------------------------------------ */
     const $ = (id) => document.getElementById(id);
- 
+
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
     function cleanName(v) { return String(v || "").replace(/[<>]/g, "").trim().slice(0, 20); }
- 
+
     let audioCtx = null;
     let soundEnabled = true;
     try { soundEnabled = localStorage.getItem("mitchess_sound") !== "off"; } catch (_) {}
@@ -566,7 +566,7 @@
         osc.stop(audioCtx.currentTime + ms / 1000);
       } catch (_) {}
     }
- 
+
     function calculateElo(playerElo, opponentElo, score, gamesPlayed = 30) {
       let k = 24;
       if (gamesPlayed < 20) k = 40;
@@ -575,7 +575,7 @@
       const newElo = Math.round(playerElo + k * (score - expected));
       return { newElo, delta: newElo - playerElo };
     }
- 
+
     function getTitle(elo = 1200) {
       if (elo >= 2200) return "GM • Büyük Usta";
       if (elo >= 2000) return "IM • Uluslararası Usta";
@@ -583,7 +583,7 @@
       if (elo >= 1500) return "CLB • Kulüp Oyuncusu";
       return "NEW • Çaylak";
     }
- 
+
     function detectOpening(sanList) {
       let best = null;
       for (const op of OPENINGS) {
@@ -593,14 +593,14 @@
       }
       return best ? best.name : "Standart / Başlangıç";
     }
- 
+
     function formatMs(ms) {
       const totalSec = Math.max(0, Math.ceil(ms / 1000));
       const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
       const s = String(totalSec % 60).padStart(2, "0");
       return `${m}:${s}`;
     }
- 
+
     function copyText(t) {
       if (navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(t).catch(() => window.prompt("Kopyala:", t));
@@ -608,12 +608,12 @@
         window.prompt("Kopyala:", t);
       }
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  DURUM                                                              */
     /* ------------------------------------------------------------------ */
     const START_FEN = new Chess().fen();
- 
+
     const state = {
       userId: null, username: "Oyuncu", profile: null,
       chess: new Chess(), startFen: START_FEN,
@@ -629,7 +629,7 @@
       tournament: null, puzzle: null, puzzleIdx: 0, promoPending: false,
       serverOffset: 0
     };
- 
+
     const el = {
       usernameInput: $("usernameInput"), timeControl: $("timeControl"), botLevel: $("botLevel"), botColor: $("botColor"),
       board: $("board"), whiteClock: $("whiteClock"), blackClock: $("blackClock"),
@@ -644,12 +644,12 @@
       capWhite: $("capWhite"), capBlack: $("capBlack"), boardcol: $("boardcol"),
       resultBox: $("resultBox"), resultText: $("resultText"), userChip: $("userChip")
     };
- 
+
     const nowMs = () => Date.now() + (state.serverOffset || 0);
     const myLetter = () => (state.myColor === "white" ? "w" : "b");
     const humanLetter = () => (state.botColor === "w" ? "b" : "w");
     const isLive = () => state.replayIndex >= state.movesHistory.length - 1;
- 
+
     function log(msg) {
       const div = document.createElement("div");
       div.textContent = `[${new Date().toLocaleTimeString("tr-TR")}] ${msg}`;
@@ -657,13 +657,13 @@
       while (el.logBox.children.length > 200) el.logBox.removeChild(el.logBox.firstChild);
       el.logBox.scrollTop = el.logBox.scrollHeight;
     }
- 
+
     function requireOnline() {
       if (!FIREBASE_READY) { log("Firebase ayarları doldurulmadı: online özellikler kapalı (bot, bulmaca ve analiz çalışır)."); return false; }
       if (!state.userId) { log("Giriş henüz tamamlanmadı, birkaç saniye sonra tekrar dene."); return false; }
       return true;
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  RENDER                                                             */
     /* ------------------------------------------------------------------ */
@@ -671,20 +671,20 @@
       if (isLive()) return state.chess;
       return new Chess(state.replayIndex < 0 ? state.startFen : state.movesHistory[state.replayIndex].fen);
     }
- 
+
     function renderBoard() {
       const view = viewChess();
       const b = view.board();
       const flipped = state.orientation === "black";
       const live = isLive();
- 
+
       const hints = new Map();
       if (live && state.selectedSq) {
         try {
           state.chess.moves({ square: state.selectedSq, verbose: true }).forEach((m) => hints.set(m.to, !!m.captured));
         } catch (_) {}
       }
- 
+
       let checkSq = null;
       if (view.inCheck()) {
         const t = view.turn();
@@ -693,9 +693,9 @@
           if (p && p.type === "k" && p.color === t) checkSq = `${"abcdefgh"[c]}${8 - r}`;
         }
       }
- 
+
       const rec = live ? state.movesHistory[state.movesHistory.length - 1] : state.movesHistory[state.replayIndex];
- 
+
       const frag = document.createDocumentFragment();
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
@@ -710,7 +710,7 @@
           if (live && state.selectedSq === sq) cell.classList.add("selected");
           if (hints.has(sq)) { cell.classList.add("hint"); if (hints.get(sq)) cell.classList.add("cap"); }
           if (state.premove && (state.premove.from === sq || state.premove.to === sq)) cell.classList.add("premove");
- 
+
           const piece = b[rowIdx][colIdx];
           if (piece) {
             const span = document.createElement("span");
@@ -726,7 +726,7 @@
       el.board.innerHTML = "";
       el.board.appendChild(frag);
     }
- 
+
     function renderMovesList() {
       const h = state.movesHistory;
       if (!h.length) { el.movesBox.textContent = "Henüz hamle yok."; return; }
@@ -741,7 +741,7 @@
       const cur = el.movesBox.querySelector(".cur");
       if (cur) cur.scrollIntoView({ block: "nearest" });
     }
- 
+
     function renderStatus() {
       let txt = "";
       if (state.gameOver) txt = state.resultText;
@@ -761,9 +761,9 @@
       el.resultBox.classList.toggle("show", showRes);
       if (showRes) el.resultText.textContent = state.resultText;
     }
- 
+
     function ratingOf(id) { const e = state.users?.[id]?.elo; return typeof e === "number" ? e : null; }
- 
+
     function renderPlayers() {
       const view = viewChess();
       let w = { name: "Beyaz", elo: null, icon: "♔" }, b = { name: "Siyah", elo: null, icon: "♚" };
@@ -787,7 +787,7 @@
       };
       fill(el.whiteName, el.whiteRating, el.whiteAvatar, w);
       fill(el.blackName, el.blackRating, el.blackAvatar, b);
- 
+
       if (state.mode === "puzzle") { el.capWhite.innerHTML = ""; el.capBlack.innerHTML = ""; }
       else {
         const start = { q: 1, r: 2, b: 2, n: 2, p: 8 }, val = { q: 9, r: 5, b: 3, n: 3, p: 1 };
@@ -806,7 +806,7 @@
       }
       el.boardcol.classList.toggle("flip", state.orientation === "black");
     }
- 
+
     function renderAll() {
       renderBoard();
       renderPlayers();
@@ -816,7 +816,7 @@
         ? "Bulmaca modu"
         : `Açılış: ${detectOpening(state.movesHistory.map((m) => m.san))}`;
     }
- 
+
     function askPromotion(colorLetter) {
       return new Promise((resolve) => {
         el.promoModal.innerHTML = `<div class="box">${["q", "r", "b", "n"].map((p) => `<button data-p="${p}">${PIECE_GLYPH[p]}</button>`).join("")}</div>`;
@@ -831,7 +831,7 @@
         el.promoModal.addEventListener("click", handler);
       });
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  SAAT                                                               */
     /* ------------------------------------------------------------------ */
@@ -859,7 +859,7 @@
       const tc = TIME_CONTROLS[el.timeControl.value];
       return { w: tc.initialMs, b: tc.initialMs, running: false };
     }
- 
+
     let tickN = 0;
     function tick() {
       const c = getClocks();
@@ -884,7 +884,7 @@
       }
       if (++tickN % 40 === 0) renderTournament();
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  OYUN DURUMU                                                        */
     /* ------------------------------------------------------------------ */
@@ -892,11 +892,11 @@
       state.unsubs.forEach((u) => { try { u(); } catch (_) {} });
       state.unsubs = [];
     }
- 
+
     function stopAutoReplay() {
       if (state.autoReplayTimer) { clearInterval(state.autoReplayTimer); state.autoReplayTimer = null; }
     }
- 
+
     function resetGame(mode) {
       stopAutoReplay();
       detachMatch();
@@ -924,7 +924,7 @@
       el.chatList.innerHTML = "";
       if (mode !== "idle") { showSideTab("moves"); showView("play"); }
     }
- 
+
     function blockedByActiveMatch() {
       if (state.mode === "online" && !state.gameOver && state.matchData?.status === "active") {
         log("Devam eden online maç var. Önce maçı bitir veya terk et.");
@@ -932,7 +932,7 @@
       }
       return false;
     }
- 
+
     function gameOverInfo() {
       const c = state.chess;
       if (!c.isGameOver()) return null;
@@ -947,13 +947,13 @@
       else if (c.isDraw()) reason = "50 hamle kuralı";
       return { result: "1/2-1/2", winner: null, reason };
     }
- 
+
     function resultLabel(result) {
       if (result === "1-0") return "Beyaz kazandı";
       if (result === "0-1") return "Siyah kazandı";
       return "Berabere";
     }
- 
+
     function endLocalGame(result, reason) {
       if (state.gameOver) return;
       state.gameOver = true;
@@ -964,7 +964,7 @@
       state.selectedSq = null;
       renderAll();
     }
- 
+
     async function handleGameOver(info) {
       if (state.mode === "online" && state.matchData) {
         const wId = state.matchData.white.id, bId = state.matchData.black.id;
@@ -974,14 +974,14 @@
         endLocalGame(info.result, info.reason);
       }
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  HAMLE                                                              */
     /* ------------------------------------------------------------------ */
     async function executeMove(from, to, promotion = "q", opts = {}) {
       if (state.gameOver) return false;
       const letter = state.chess.turn();
- 
+
       let d = null, rem = null;
       if (state.mode === "online") {
         d = state.matchData;
@@ -992,11 +992,11 @@
         if (rem <= 0) { reportTimeout(state.myColor); return false; }
         rem += tc.incrementMs;
       }
- 
+
       let moveObj = null;
       try { moveObj = state.chess.move({ from, to, promotion }); } catch (_) { moveObj = null; }
       if (!moveObj) { renderAll(); return false; }
- 
+
       // Bulmaca: hamle mat yapmıyorsa geri al
       if (state.mode === "puzzle") {
         if (!state.chess.isCheckmate()) {
@@ -1008,20 +1008,20 @@
           return false;
         }
       }
- 
+
       const now = Date.now();
       const elapsedMs = now - state.lastMoveTime;
       state.lastMoveTime = now;
- 
+
       if (state.mode === "online" && !opts.premove && state.movesHistory.length > 1 && elapsedMs < 180) {
         state.suspiciousCount += 1;
         log(`Uyarı: Çok hızlı hamle (${elapsedMs} ms) kaydedildi.`);
       }
- 
+
       if (state.chess.inCheck()) beep(540, 120, "sine", 0.11);
       else if (moveObj.captured) beep(190, 75, "sawtooth", 0.09);
       else beep(320, 45, "triangle", 0.07);
- 
+
       const rec = {
         moveNumber: state.movesHistory.length + 1,
         san: moveObj.san, from: moveObj.from, to: moveObj.to,
@@ -1032,7 +1032,7 @@
       state.replayIndex = state.movesHistory.length - 1;
       state.selectedSq = null;
       state.premove = null;
- 
+
       // Bot maçı yerel saat
       if (state.mode === "bot" && state.localClock) {
         const c = state.localClock;
@@ -1042,7 +1042,7 @@
         c.lastTs = now;
       }
       renderAll();
- 
+
       if (state.mode === "online") {
         const mid = state.matchId;
         const mk = push(ref(db, `matches/${mid}/moves`)).key;
@@ -1065,21 +1065,21 @@
           return false;
         }
       }
- 
+
       if (state.mode === "puzzle") { await onPuzzleSolved(); return true; }
- 
+
       const info = gameOverInfo();
       if (info) await handleGameOver(info);
       else if (state.mode === "bot") maybeBotMove();
       return true;
     }
- 
+
     async function handleSquareClick(sq) {
       if (state.gameOver || !isLive() || state.promoPending || state.mode === "spectate") return;
       const mode = state.mode;
       const turn = state.chess.turn();
       const piece = state.chess.get(sq);
- 
+
       const mine = (p) => {
         if (!p) return false;
         if (mode === "online") return p.color === myLetter();
@@ -1090,7 +1090,7 @@
         mode === "online" ? turn === myLetter() && state.matchData?.status === "active"
         : mode === "bot" ? turn === humanLetter()
         : true;
- 
+
       if (!state.selectedSq) {
         if (mine(piece)) { state.selectedSq = sq; renderBoard(); }
         return;
@@ -1098,11 +1098,11 @@
       const from = state.selectedSq;
       if (from === sq) { state.selectedSq = null; renderBoard(); return; }
       if (mine(piece)) { state.selectedSq = sq; renderBoard(); return; }
- 
+
       state.selectedSq = null;
       const fromPiece = state.chess.get(from);
       if (!fromPiece) { renderBoard(); return; }
- 
+
       if (!myTurn) {
         if (mode === "online") {
           state.premove = { from, to: sq, promotion: "q" };
@@ -1111,10 +1111,10 @@
         renderBoard();
         return;
       }
- 
+
       const cands = state.chess.moves({ square: from, verbose: true }).filter((m) => m.to === sq);
       if (!cands.length) { renderBoard(); return; }
- 
+
       let promo = "q";
       if (cands[0].promotion) {
         state.promoPending = true;
@@ -1125,12 +1125,12 @@
       }
       await executeMove(from, sq, promo);
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  BOT                                                                */
     /* ------------------------------------------------------------------ */
     const PIECE_VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
- 
+
     function evaluate(chess) {
       let s = 0;
       for (const row of chess.board()) for (const p of row) {
@@ -1139,7 +1139,7 @@
       return s;
     }
     function evalSide(chess) { const e = evaluate(chess); return chess.turn() === "w" ? e : -e; }
- 
+
     function search(chess, depth, alpha, beta) {
       const moves = chess.moves();
       if (!moves.length) return chess.inCheck() ? -100000 - depth : 0;
@@ -1156,7 +1156,7 @@
       }
       return best;
     }
- 
+
     function chooseBotMove() {
       const legal = state.chess.moves({ verbose: true });
       if (!legal.length) return null;
@@ -1172,23 +1172,23 @@
       }
       return best;
     }
- 
+
     function maybeBotMove() {
       if (state.mode !== "bot" || state.gameOver || state.chess.turn() !== state.botColor) return;
       setTimeout(runBotTurn, 350);
     }
- 
+
     function runBotTurn() {
       if (state.mode !== "bot" || state.gameOver || state.chess.turn() !== state.botColor) return;
       const mv = chooseBotMove();
       if (mv) executeMove(mv.from, mv.to, mv.promotion || "q");
     }
- 
+
     function botEvalForBot() {
       const e = evaluate(state.chess);
       return state.botColor === "w" ? e : -e;
     }
- 
+
     function startBotGame() {
       if (blockedByActiveMatch()) return;
       cancelQueue();
@@ -1203,7 +1203,7 @@
       log(`Bot maçı başladı (${state.botLevel}, ${tc.label}). Sen ${pick === "white" ? "Beyaz" : "Siyah"} oynuyorsun.`);
       maybeBotMove();
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  BULMACA                                                            */
     /* ------------------------------------------------------------------ */
@@ -1219,7 +1219,7 @@
       renderAll();
       log(`Bulmaca: ${p.title}. Tek hamlede mat yap.`);
     }
- 
+
     async function onPuzzleSolved() {
       state.gameOver = true;
       state.resultText = "Bulmaca çözüldü! Yeni bulmaca için butona bas.";
@@ -1233,7 +1233,7 @@
       await unlockAchievements();
       log(`Bulmaca çözüldü! Yeni Bulmaca Puanı: ${nextPuz}`);
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  ONLINE MAÇ                                                         */
     /* ------------------------------------------------------------------ */
@@ -1252,7 +1252,7 @@
       });
       return mid;
     }
- 
+
     function cancelQueue() {
       if (state.queueKey && state.queueTc && db) {
         remove(ref(db, `matchmaking/${state.queueTc}/${state.queueKey}`)).catch(() => {});
@@ -1261,19 +1261,19 @@
       state.queueTc = null;
       $("btnFindMatch").textContent = "Oyna";
     }
- 
+
     function attachMatchListeners(matchId) {
       resetGame("online");
       state.matchId = matchId;
       state.lastMoveTime = Date.now();
- 
+
       state.unsubs.push(onValue(ref(db, `matches/${matchId}`), (snap) => {
         if (!snap.exists() || state.matchId !== matchId) return;
         const data = snap.val();
         state.matchData = data;
         state.myColor = data.white.id === state.userId ? "white" : "black";
         if (state.orientation !== state.myColor) { state.orientation = state.myColor; renderBoard(); }
- 
+
         const offer = data.drawOffer;
         if (offer && offer.by !== state.userId && offer.status === "pending" && state.handledDraw !== `${offer.at}-pending`) {
           state.handledDraw = `${offer.at}-pending`;
@@ -1288,27 +1288,27 @@
           state.handledDraw = `${offer.at}-declined`;
           log("Rakip beraberlik teklifini reddetti.");
         }
- 
+
         if (data.status === "finished" && state.finishedFor !== matchId) {
           state.finishedFor = matchId;
           onMatchFinished(data);
         }
         renderStatus();
       }));
- 
+
       state.unsubs.push(onValue(ref(db, `matches/${matchId}/moves`), (snap) => syncMoves(snap.val())));
- 
+
       state.unsubs.push(onValue(ref(db, `matches/${matchId}/chat`), (snap) => {
         if (!snap.exists()) { el.chatList.innerHTML = ""; return; }
         const msgs = Object.values(snap.val()).sort((a, b) => a.timestamp - b.timestamp);
         el.chatList.innerHTML = msgs.map((m) => `<li><strong>${esc(m.senderName)}:</strong> ${esc(m.text)}</li>`).join("");
         el.chatList.scrollTop = el.chatList.scrollHeight;
       }));
- 
+
       renderAll();
       log(`Maç başladı: ${matchId}`);
     }
- 
+
     function syncMoves(obj) {
       const list = obj ? Object.values(obj).sort((a, b) => a.moveNumber - b.moveNumber) : [];
       const wasLive = isLive();
@@ -1337,14 +1337,14 @@
         }
       }
       renderAll();
- 
+
       if (added && state.premove && state.matchData?.status === "active" && state.chess.turn() === myLetter()) {
         const pm = state.premove;
         state.premove = null;
         executeMove(pm.from, pm.to, pm.promotion, { premove: true });
       }
     }
- 
+
     async function reportTimeout(loserColor) {
       const d = state.matchData;
       if (state.finalizing || !d || d.status !== "active") return;
@@ -1358,14 +1358,14 @@
         state.finalizing = false;
       }
     }
- 
+
     // Sadece bir istemci bitirir (transaction ile "active" → "finalizing"), çifte Elo hesabını önler.
     async function finalizeOnlineMatch(whiteId, blackId, winnerId, isDraw, resultStr, reason = "") {
       const mid = state.matchId;
       if (!mid) return;
       const tx = await runTransaction(ref(db, `matches/${mid}/status`), (cur) => (cur === "active" || cur === null ? "finalizing" : undefined));
       if (!tx.committed) return;
- 
+
       const [wSnap, bSnap] = await Promise.all([get(ref(db, `users/${whiteId}`)), get(ref(db, `users/${blackId}`))]);
       if (!wSnap.exists() || !bSnap.exists()) {
         await set(ref(db, `matches/${mid}/status`), "finished");
@@ -1376,7 +1376,7 @@
       const bScore = isDraw ? 0.5 : (winnerId === blackId ? 1 : 0);
       const wCalc = calculateElo(w.elo || 1200, b.elo || 1200, wScore, w.gamesPlayed || 0);
       const bCalc = calculateElo(b.elo || 1200, w.elo || 1200, bScore, b.gamesPlayed || 0);
- 
+
       await update(ref(db), {
         [`users/${whiteId}/elo`]: wCalc.newElo,
         [`users/${whiteId}/gamesPlayed`]: (w.gamesPlayed || 0) + 1,
@@ -1397,7 +1397,7 @@
         [`matches/${mid}/status`]: "finished"
       });
     }
- 
+
     async function onMatchFinished(data) {
       state.gameOver = true;
       state.result = data.result || "*";
@@ -1417,7 +1417,7 @@
       try { await reportFairPlay(data); } catch (e) { log(`Fair-play özeti yazılamadı: ${e.message}`); }
       try { await unlockAchievements(); } catch (_) {}
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  KULLANICI / PROFİL                                                 */
     /* ------------------------------------------------------------------ */
@@ -1436,7 +1436,7 @@
         log(`Yeni başarım: ${Object.keys(add).map((k) => ACHIEVEMENTS[k].name).join(", ")}`);
       }
     }
- 
+
     function renderProfile() {
       const p = state.profile;
       if (!p) return;
@@ -1467,7 +1467,7 @@
       if (mid) { mid.textContent = state.userId; mid.dataset.copy = state.userId; }
       renderPlayers();
     }
- 
+
     function renderLeaderboard() {
       const arr = Object.entries(state.users || {}).map(([id, d]) => ({ id, ...d }))
         .sort((a, b) => (b.elo || 1200) - (a.elo || 1200)).slice(0, 25);
@@ -1475,7 +1475,7 @@
         ? arr.map((p, i) => `<li class="prow${p.id === state.userId ? " me" : ""}"><span class="rank">${i + 1}</span><div class="avatar sm">${esc((p.username || "?").charAt(0).toUpperCase())}</div><div class="pi"><b>${esc(p.username)}</b><small>${getTitle(p.elo || 1200)}</small></div><span class="elo">${p.elo || 1200}</span></li>`).join("")
         : '<li class="empty">Henüz oyuncu yok.</li>';
     }
- 
+
     function renderFriends() {
       const ids = state.friendIds || [];
       if (!ids.length) { el.friendList.innerHTML = '<li class="empty">Henüz arkadaşın yok. Aşağıdaki oyunculardan ekleyebilirsin.</li>'; return; }
@@ -1491,7 +1491,7 @@
           <button class="ghost" data-act="unfriend" data-id="${esc(r.fid)}" title="Arkadaşlıktan çıkar">✕</button>
         </li>`).join("");
     }
- 
+
     function renderPlayerList() {
       const friends = new Set(state.friendIds || []);
       const arr = Object.entries(state.users || {}).filter(([id]) => id !== state.userId && !friends.has(id))
@@ -1508,7 +1508,7 @@
           </li>`).join("")
         : '<li class="empty">Başka oyuncu yok. Arkadaşların siteyi açınca burada görünür.</li>';
     }
- 
+
     function findUserId(q) {
       q = (q || "").trim();
       if (!q) return null;
@@ -1520,7 +1520,7 @@
       if (hit.length > 1) log("Aynı isimde birden fazla oyuncu var. Oyuncular listesinden seç ya da ID kullan.");
       return null;
     }
- 
+
     async function addFriend(fid) {
       if (!requireOnline()) return;
       if (!fid || fid === state.userId) { log("Geçerli bir oyuncu seç."); return; }
@@ -1531,7 +1531,7 @@
       });
       log(`Arkadaş eklendi: ${state.users?.[fid]?.username || fid}`);
     }
- 
+
     async function sendChallenge(tid) {
       if (!requireOnline()) return;
       if (!tid || tid === state.userId) { log("Meydan okumak için başka bir oyuncu seç."); return; }
@@ -1541,13 +1541,13 @@
       });
       log(`Meydan okuma gönderildi: ${state.users?.[tid]?.username || tid} (${TIME_CONTROLS[el.timeControl.value].label})`);
     }
- 
+
     async function initUser(user) {
       state.userId = user.uid;
       $("authInfo").textContent = user.isAnonymous ? "Misafir hesabı (çıkış yapınca bu hesaba geri dönemezsin)" : (user.email || "Google hesabı");
- 
+
       onValue(ref(db, ".info/serverTimeOffset"), (s) => { state.serverOffset = s.val() || 0; });
- 
+
       const uRef = ref(db, `users/${state.userId}`);
       const snap = await get(uRef);
       if (snap.exists()) {
@@ -1566,7 +1566,7 @@
         });
       }
       el.usernameInput.value = state.username;
- 
+
       const presRef = ref(db, `presence/${state.userId}`);
       onValue(ref(db, ".info/connected"), (cSnap) => {
         if (cSnap.val() === true) {
@@ -1574,28 +1574,28 @@
           set(presRef, { online: true, lastSeen: Date.now() });
         }
       });
- 
+
       onValue(uRef, (s) => {
         if (!s.exists()) return;
         state.profile = s.val();
         renderProfile();
       });
- 
+
       onValue(ref(db, "users"), (s) => {
         state.users = s.val() || {};
         renderLeaderboard(); renderFriends(); renderPlayerList(); renderPlayers();
       });
- 
+
       onValue(ref(db, "presence"), (s) => {
         state.presence = s.val() || {};
         renderFriends(); renderPlayerList();
       });
- 
+
       onValue(ref(db, `friends/${state.userId}`), (s) => {
         state.friendIds = s.exists() ? Object.keys(s.val()) : [];
         renderFriends(); renderPlayerList();
       });
- 
+
       onValue(ref(db, `challenges/${state.userId}`), (s) => {
         const pending = s.exists() ? Object.entries(s.val()).filter(([, v]) => v.status === "pending") : [];
         $("inviteBadge").textContent = pending.length ? String(pending.length) : "";
@@ -1606,7 +1606,7 @@
             <button class="ghost" data-act="decline" data-cid="${esc(cid)}">Reddet</button>
           </li>`).join("") : '<li class="empty">Bekleyen davet yok.</li>';
       });
- 
+
       // Maç bulunduğunda (eşleşme veya davet) iki oyuncu da buradan maça bağlanır.
       onValue(ref(db, `activeMatch/${state.userId}`), (s) => {
         const mid = s.val();
@@ -1622,7 +1622,7 @@
           attachMatchListeners(mid);
         }
       });
- 
+
       onValue(ref(db, "tournaments"), (s) => {
         const all = s.val() || {};
         const list = Object.entries(all).map(([id, t]) => ({ id, ...t }))
@@ -1631,10 +1631,10 @@
         state.tournament = list[0] || null;
         renderTournament();
       });
- 
+
       log(`Giriş yapıldı: ${state.username} (ID: ${state.userId.slice(0, 8)}...)`);
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  TURNUVA                                                            */
     /* ------------------------------------------------------------------ */
@@ -1654,7 +1654,7 @@
         ? rows.map((r, i) => `<li>#${i + 1} <strong>${esc(r.username)}</strong> — ${r.points || 0} puan</li>`).join("")
         : "<li>Henüz katılımcı yok.</li>";
     }
- 
+
     async function awardTournamentPoints(outcome) {
       const t = state.tournament;
       const cur = t?.standings?.[state.userId];
@@ -1666,7 +1666,7 @@
       await update(ref(db, `tournaments/${t.id}/standings/${state.userId}`), { points: (cur.points || 0) + add, streak });
       log(`Turnuva: +${add} puan (seri: ${streak})`);
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  OLAYLAR                                                            */
     /* ------------------------------------------------------------------ */
@@ -1674,7 +1674,7 @@
     /*  ÖZEL ODA                                                           */
     /* ------------------------------------------------------------------ */
     function setRoomStatus(t) { $("roomStatus").textContent = t; }
- 
+
     function cancelRoom() {
       if (!state.roomCode || !db) return;
       const r = ref(db, `privateRooms/${state.roomCode}`);
@@ -1682,7 +1682,7 @@
       remove(r).catch(() => {});
       state.roomCode = null;
     }
- 
+
     async function createPrivateRoom() {
       if (!requireOnline()) return;
       if (state.roomCode) { cancelRoom(); setRoomStatus("Oda kapatıldı."); log("Özel oda kapatıldı."); return; }
@@ -1704,7 +1704,7 @@
       setRoomStatus(`Oda kodu: ${code} (${TIME_CONTROLS[tcKey].label}) — rakip bekleniyor. Kapatmak için tekrar "Oda Kur".`);
       log(`Özel oda kuruldu: ${code}`);
     }
- 
+
     async function joinPrivateRoom(rawCode) {
       if (!requireOnline()) return;
       const code = (rawCode || "").trim().toUpperCase();
@@ -1716,7 +1716,7 @@
       const room = snap.val();
       if (room.status !== "waiting") { log("Oda dolu veya kapanmış."); return; }
       if (room.host.id === state.userId) { log("Kendi odana giremezsin."); return; }
- 
+
       // Aynı anda iki kişi girmesin diye transaction.
       const tx = await runTransaction(roomRef, (cur) => {
         if (cur === null) return null;
@@ -1724,7 +1724,7 @@
         return { ...cur, status: "matched", guest: { id: state.userId, username: state.username } };
       });
       if (!tx.committed || tx.snapshot.val()?.guest?.id !== state.userId) { log("Oda dolu veya kapanmış."); return; }
- 
+
       cancelQueue();
       const hostIsWhite = Math.random() < 0.5;
       const h = room.host;
@@ -1735,7 +1735,7 @@
       );
       log(`Odaya katıldın: ${code}`);
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  CANLI İZLEME                                                       */
     /* ------------------------------------------------------------------ */
@@ -1761,7 +1761,7 @@
         el.chatList.innerHTML = msgs.map((m) => `<li><strong>${esc(m.senderName)}:</strong> ${esc(m.text)}</li>`).join("");
       }));
     }
- 
+
     async function startSpectate(rawId) {
       if (!requireOnline()) return;
       const mid = (rawId || "").trim();
@@ -1779,14 +1779,14 @@
       spectateMatch(mid);
       log(`Maç izleniyor: ${state.matchData.white.username} vs ${state.matchData.black.username}`);
     }
- 
+
     function stopSpectate() {
       if (state.mode !== "spectate") return;
       resetGame("idle");
       renderAll();
       log("İzleme bırakıldı.");
     }
- 
+
     /* ------------------------------------------------------------------ */
     /*  FAIR PLAY (ANTİ-CHEAT ÖZETİ)                                       */
     /* ------------------------------------------------------------------ */
@@ -1797,7 +1797,7 @@
       const score = Math.max(0, 100 - tabPenalty - speedPenalty);
       return { fairPlayScore: score, flagged: score < 65, tabSwitches, suspiciousMoves };
     }
- 
+
     async function reportFairPlay(data) {
       const mid = state.matchId;
       const count = (id) => state.movesHistory.filter((m) => m.by === id).length;
@@ -1811,13 +1811,13 @@
         if (opp.flagged) log(`Rakibin fair-play skoru düşük: ${opp.fairPlayScore}/100 (sekme: ${opp.tabSwitches}, hızlı hamle: ${opp.suspiciousMoves})`);
       }
     }
- 
+
     $("btnCreateRoom").addEventListener("click", createPrivateRoom);
     $("btnJoinRoom").addEventListener("click", () => joinPrivateRoom($("roomCodeInput").value));
     $("roomCodeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") joinPrivateRoom($("roomCodeInput").value); });
     $("btnSpectate").addEventListener("click", () => startSpectate($("spectateInput").value));
     $("btnStopSpectate").addEventListener("click", stopSpectate);
- 
+
     el.board.addEventListener("click", (e) => {
       const cell = e.target.closest(".sq");
       if (cell) handleSquareClick(cell.dataset.sq);
@@ -1827,7 +1827,7 @@
       state.premove = null; state.selectedSq = null;
       renderBoard();
     });
- 
+
     el.movesBox.addEventListener("click", (e) => {
       const mv = e.target.closest(".mv");
       if (!mv) return;
@@ -1836,12 +1836,12 @@
       state.selectedSq = null;
       renderAll();
     });
- 
+
     $("btnFindMatch").addEventListener("click", async () => {
       if (!requireOnline()) return;
       if (state.queueKey) { cancelQueue(); log("Kuyruktan çıkıldı."); return; }
       if (blockedByActiveMatch()) return;
- 
+
       const tcKey = el.timeControl.value, tc = TIME_CONTROLS[tcKey];
       const qRef = ref(db, `matchmaking/${tcKey}`);
       const myKey = push(qRef).key;
@@ -1857,7 +1857,7 @@
           return Object.keys(q).length ? q : null;
         });
       } catch (err) { log(`Eşleşme hatası: ${err.message}`); return; }
- 
+
       if (opp) {
         const isWhite = Math.random() < 0.5;
         await createMatch(
@@ -1872,10 +1872,10 @@
         log(`${tc.label} kuyruğuna girildi, rakip bekleniyor... (iptal için tekrar "Maç Bul")`);
       }
     });
- 
+
     $("btnBotGame").addEventListener("click", startBotGame);
     $("btnSolvePuzzle").addEventListener("click", startPuzzle);
- 
+
     $("btnOfferDraw").addEventListener("click", async () => {
       if (state.gameOver) return;
       if (state.mode === "bot") {
@@ -1888,7 +1888,7 @@
       await set(ref(db, `matches/${state.matchId}/drawOffer`), { by: state.userId, status: "pending", at: Date.now() });
       log("Beraberlik teklifi gönderildi.");
     });
- 
+
     $("btnResign").addEventListener("click", async () => {
       if (state.gameOver) return;
       if (state.mode === "bot") {
@@ -1902,7 +1902,7 @@
       const winnerId = state.userId === wId ? bId : wId;
       await finalizeOnlineMatch(wId, bId, winnerId, false, winnerId === wId ? "1-0" : "0-1", "Terk");
     });
- 
+
     function buildPgn() {
       const c = state.chess;
       const d = new Date();
@@ -1917,13 +1917,13 @@
       try { c.header("Event", "mit.chess", "Site", "mit.chess", "Date", date, "White", white, "Black", black, "Result", state.result || "*"); } catch (_) {}
       return c.pgn();
     }
- 
+
     $("btnCopyPgn").addEventListener("click", () => {
       if (!state.chess.history().length) { log("Henüz hamle yok."); return; }
       copyText(buildPgn());
       log("PGN panoya kopyalandı.");
     });
- 
+
     function replayStep(dir) {
       if (!state.movesHistory.length) return;
       stopAutoReplay();
@@ -1938,7 +1938,7 @@
       if (e.key === "ArrowLeft") replayStep(-1);
       if (e.key === "ArrowRight") replayStep(1);
     });
- 
+
     $("btnAutoReplay").addEventListener("click", () => {
       if (state.autoReplayTimer) { stopAutoReplay(); log("Oto tekrar durduruldu."); return; }
       if (!state.movesHistory.length) return;
@@ -1952,14 +1952,14 @@
       }, 800);
       log("Oto tekrar başlatıldı.");
     });
- 
+
     el.btnSound.textContent = soundEnabled ? "🔊 Ses" : "🔇 Ses";
     el.btnSound.addEventListener("click", () => {
       soundEnabled = !soundEnabled;
       el.btnSound.textContent = soundEnabled ? "🔊 Ses" : "🔇 Ses";
       try { localStorage.setItem("mitchess_sound", soundEnabled ? "on" : "off"); } catch (_) {}
     });
- 
+
     async function sendChat() {
       if (state.mode !== "online" || !state.matchId) { log("Sohbet sadece online maçlarda çalışır."); return; }
       const txt = el.chatInput.value.trim();
@@ -1971,7 +1971,7 @@
     }
     $("btnSendChat").addEventListener("click", sendChat);
     el.chatInput.addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
- 
+
     el.usernameInput.addEventListener("change", () => {
       const n = cleanName(el.usernameInput.value);
       if (!n) { el.usernameInput.value = state.username; return; }
@@ -1980,7 +1980,7 @@
       if (FIREBASE_READY && state.userId) update(ref(db, `users/${state.userId}`), { username: n }).then(() => log(`Kullanıcı adı kaydedildi: ${n}`)).catch(() => {});
       renderPlayers();
     });
- 
+
     document.addEventListener("click", (e) => {
       const t = e.target.closest("[data-copy]");
       if (t) { copyText(t.dataset.copy); log("ID kopyalandı."); }
@@ -1999,7 +1999,7 @@
     }
     el.friendList.addEventListener("click", onPlayerAction);
     $("playerList").addEventListener("click", onPlayerAction);
- 
+
     $("btnAddFriend").addEventListener("click", async () => {
       if (!requireOnline()) return;
       const id = findUserId(el.friendIdInput.value);
@@ -2007,14 +2007,14 @@
       await addFriend(id);
       el.friendIdInput.value = "";
     });
- 
+
     $("btnChallenge").addEventListener("click", async () => {
       if (!requireOnline()) return;
       const id = findUserId(el.friendIdInput.value);
       if (!id) { log("Oyuncu bulunamadı. Kullanıcı adını ya da ID'yi kontrol et."); return; }
       await sendChallenge(id);
     });
- 
+
     el.challengeList.addEventListener("click", async (e) => {
       const btn = e.target.closest("button");
       if (!btn || !requireOnline()) return;
@@ -2028,7 +2028,7 @@
       await createMatch(ch.challengerId, ch.challengerName, state.userId, state.username, ch.timeControlKey || "blitz_3_2");
       log("Davet kabul edildi.");
     });
- 
+
     $("btnCreateTourney").addEventListener("click", async () => {
       if (!requireOnline()) return;
       if (state.tournament) { log("Zaten aktif bir arena var, ona katılabilirsin."); return; }
@@ -2036,7 +2036,7 @@
       await set(tRef, { title: "Arena (60 dk)", createdAt: nowMs(), endsAt: nowMs() + 60 * 60 * 1000, standings: {} });
       log(`Turnuva oluşturuldu: ${tRef.key}`);
     });
- 
+
     $("btnJoinTourney").addEventListener("click", async () => {
       if (!requireOnline()) return;
       const t = state.tournament;
@@ -2045,7 +2045,7 @@
       await set(ref(db, `tournaments/${t.id}/standings/${state.userId}`), { username: state.username, points: 0, streak: 0 });
       log("Turnuvaya katıldın. Puanlar online maç sonuçlarından otomatik işlenir.");
     });
- 
+
     function applyTheme(val) {
       document.documentElement.dataset.theme = val === "classic" ? "" : val;
       try { localStorage.setItem("mitchess_theme", val); } catch (_) {}
@@ -2055,14 +2055,14 @@
       const saved = localStorage.getItem("mitchess_theme");
       if (saved && ["classic", "slate", "ocean"].includes(saved)) { el.themeSelect.value = saved; applyTheme(saved); }
     } catch (_) {}
- 
+
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && state.mode === "online" && !state.gameOver) {
         state.tabSwitches += 1;
         log(`Sekme değişimi tespit edildi (#${state.tabSwitches}).`);
       }
     });
- 
+
     /* ------------------------------------------------------------------ */
     /*  BAŞLAT                                                             */
     /* ------------------------------------------------------------------ */
@@ -2087,7 +2087,7 @@
     }));
     document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => showSideTab(t.dataset.tab)));
     el.userChip.addEventListener("click", () => showView("profile"));
- 
+
     function syncChips() {
       const v = el.timeControl.value;
       document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c.dataset.tc === v));
@@ -2095,11 +2095,11 @@
     }
     document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => { el.timeControl.value = c.dataset.tc; syncChips(); }));
     syncChips();
- 
+
     $("btnSaveName").addEventListener("click", () => el.usernameInput.dispatchEvent(new Event("change")));
     $("btnResultClose").addEventListener("click", () => { state.resultDismissed = true; renderStatus(); });
     $("btnResultNew").addEventListener("click", () => { state.resultDismissed = true; renderStatus(); showSideTab("new"); });
- 
+
     renderAll();
     setInterval(tick, 250);
     tick();
@@ -2134,11 +2134,11 @@
     }
     function authSay(t, ok = false) { const e = $("authErr"); e.textContent = t; e.classList.toggle("ok", ok); }
     function authBusy(b) { ["btnAuthSubmit", "btnGoogle", "btnGuest", "btnForgot"].forEach((id) => { $(id).disabled = b; }); }
- 
+
     if (FIREBASE_READY) {
       $("tabLogin").addEventListener("click", () => setAuthMode("login"));
       $("tabRegister").addEventListener("click", () => setAuthMode("register"));
- 
+
       $("btnAuthSubmit").addEventListener("click", async () => {
         const email = $("authEmail").value.trim(), pass = $("authPass").value;
         if (!email || !pass) { authSay("E-posta ve şifre gir."); return; }
@@ -2160,33 +2160,33 @@
         finally { authBusy(false); }
       });
       $("authPass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnAuthSubmit").click(); });
- 
+
       $("btnGoogle").addEventListener("click", async () => {
         authSay(""); authBusy(true);
         try { await signInWithPopup(auth, new GoogleAuthProvider()); }
         catch (e) { if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") authSay(authMsg(e)); }
         finally { authBusy(false); }
       });
- 
+
       $("btnGuest").addEventListener("click", async () => {
         authSay(""); authBusy(true);
         try { await signInAnonymously(auth); } catch (e) { authSay(authMsg(e)); }
         finally { authBusy(false); }
       });
- 
+
       $("btnForgot").addEventListener("click", async () => {
         const email = $("authEmail").value.trim();
         if (!email) { authSay("Önce e-posta adresini yaz."); return; }
         try { await sendPasswordResetEmail(auth, email); authSay("Şifre sıfırlama bağlantısı e-postana gönderildi.", true); }
         catch (e) { authSay(authMsg(e)); }
       });
- 
+
       $("btnSignOut").addEventListener("click", async () => {
         if (!confirm("Çıkış yapmak istiyor musun?")) return;
         try { await signOut(auth); } catch (_) {}
         location.reload();
       });
- 
+
       onAuthStateChanged(auth, (user) => {
         if (user) {
           $("authScreen").classList.remove("show");
@@ -2202,4 +2202,3 @@
   </script>
 </body>
 </html>
- 
