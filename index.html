@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mit.chess — Tam Satranç Platformu</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    :root { --light: #e8edf2; --dark: #769656; }
+    :root[data-theme="slate"] { --light: #d8dee9; --dark: #3b4252; }
+    :root[data-theme="ocean"] { --light: #dbeafe; --dark: #2b6cb0; }
+    body { background: #111317; color: #f1f3f5; min-height: 100vh; padding: 20px; }
+    .container { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+    .card { background: #181b21; border: 1px solid #2a2f3a; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    h1 { font-size: 1.25rem; margin-bottom: 10px; }
+    h2 { font-size: 1rem; margin-bottom: 10px; color: #dbe2ec; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    select, button, input { background: #232832; color: #f1f3f5; border: 1px solid #353c4a; border-radius: 8px; padding: 8px 11px; font-size: 0.88rem; }
+    button { cursor: pointer; background: #2f6fed; border-color: #2f6fed; font-weight: 500; }
+    button.secondary { background: #232832; border-color: #353c4a; }
+    button.danger { background: #c92a2a; border-color: #c92a2a; }
+    .board { display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; max-width: 480px; aspect-ratio: 1 / 1; border: 2px solid #353c4a; border-radius: 6px; overflow: hidden; margin: 10px 0; user-select: none; }
+    .sq { position: relative; display: flex; align-items: center; justify-content: center; font-size: clamp(1.6rem, 4.4vw, 2.7rem); cursor: pointer; }
+    .sq.light { background: var(--light); }
+    .sq.dark { background: var(--dark); }
+    .pc { line-height: 1; pointer-events: none; }
+    .pc.pw { color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 3px #000; }
+    .pc.pb { color: #111; text-shadow: 0 0 2px rgba(255,255,255,.6); }
+    .coord { position: absolute; font-size: 0.6rem; font-weight: 600; opacity: .8; pointer-events: none; }
+    .coord.rk { top: 2px; left: 3px; }
+    .coord.fl { bottom: 1px; right: 3px; }
+    .sq.light .coord { color: var(--dark); }
+    .sq.dark .coord { color: var(--light); }
+    .sq.last { box-shadow: inset 0 0 0 100px rgba(245, 195, 0, .35); }
+    .sq.check { box-shadow: inset 0 0 14px 6px rgba(220, 40, 40, .85); }
+    .sq.hint::after { content: ""; position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(20,23,28,.3); pointer-events: none; }
+    .sq.hint.cap::after { width: 90%; height: 90%; background: transparent; border: 4px solid rgba(20,23,28,.3); }
+    .sq.selected { outline: 3px solid #f59f00; outline-offset: -3px; }
+    .sq.premove { outline: 3px dashed #339af0; outline-offset: -3px; }
+    .clocks { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.95rem; margin: 6px 0; gap: 8px; }
+    .status { font-size: 0.9rem; font-weight: 600; color: #ffd43b; min-height: 1.3em; margin-bottom: 4px; }
+    .moves { background: #101216; border: 1px solid #232832; border-radius: 8px; padding: 8px; font-size: 0.84rem; max-height: 110px; overflow-y: auto; margin-bottom: 10px; line-height: 1.8; color: #c5ccd6; }
+    .moves .no { color: #7c8594; margin-left: 6px; }
+    .moves .mv { cursor: pointer; padding: 1px 5px; border-radius: 4px; }
+    .moves .mv.cur { background: #2f6fed; color: #fff; }
+    .list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; max-height: 180px; overflow-y: auto; }
+    .list li.pick { cursor: pointer; }
+    .log { background: #101216; border: 1px solid #232832; border-radius: 8px; padding: 10px; font-size: 0.82rem; max-height: 150px; overflow-y: auto; color: #c5ccd6; }
+    .promo { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); align-items: center; justify-content: center; z-index: 50; }
+    .promo.open { display: flex; }
+    .promo .box { display: flex; gap: 10px; background: #181b21; padding: 14px; border-radius: 12px; border: 1px solid #353c4a; }
+    .promo button { font-size: 2.4rem; background: #e8edf2; color: #111; width: 64px; height: 64px; padding: 0; border-color: #e8edf2; }
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div>
+      <div class="card">
+        <h1>mit.chess</h1>
+        <div class="row">
+          <input id="usernameInput" type="text" placeholder="Kullanıcı adı" value="Oyuncu" maxlength="20" />
+          <select id="timeControl">
+            <option value="bullet_1_0">1+0 Bullet</option>
+            <option value="bullet_2_1">2+1 Bullet</option>
+            <option value="blitz_3_0">3+0 Blitz</option>
+            <option value="blitz_3_2" selected>3+2 Blitz</option>
+            <option value="blitz_5_0">5+0 Blitz</option>
+            <option value="rapid_10_0">10+0 Rapid</option>
+            <option value="rapid_15_10">15+10 Rapid</option>
+          </select>
+          <button id="btnFindMatch">Maç Bul</button>
+          <button id="btnBotGame" class="secondary">Bot ile Oyna</button>
+          <select id="botLevel">
+            <option value="easy">Bot: Kolay</option>
+            <option value="medium" selected>Bot: Orta</option>
+          </select>
+          <select id="botColor">
+            <option value="white">Renk: Beyaz</option>
+            <option value="black">Renk: Siyah</option>
+            <option value="random">Renk: Rastgele</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <button id="btnOfferDraw" class="secondary">Beraberlik İste</button>
+          <button id="btnResign" class="danger">Terk Et</button>
+          <button id="btnCopyPgn" class="secondary">PGN Kopyala</button>
+          <button id="btnReplayPrev" class="secondary">◀ Geri</button>
+          <button id="btnReplayNext" class="secondary">İleri ▶</button>
+          <button id="btnAutoReplay" class="secondary">Oto Tekrar</button>
+          <button id="btnSound" class="secondary">🔊 Ses</button>
+        </div>
+
+        <div class="clocks">
+          <span id="blackClock">Siyah: 03:00</span>
+          <span id="openingLabel">Açılış: Standart / Başlangıç</span>
+          <span id="whiteClock">Beyaz: 03:00</span>
+        </div>
+        <div id="statusLine" class="status"></div>
+
+        <div id="board" class="board"></div>
+        <div id="movesBox" class="moves"></div>
+
+        <div class="row">
+          <input id="chatInput" type="text" placeholder="Sohbet mesajı..." style="flex:1" maxlength="200" />
+          <button id="btnSendChat" class="secondary">Gönder</button>
+        </div>
+        <ul id="chatList" class="list"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Sistem & Olay Günlüğü</h2>
+        <div id="logBox" class="log">Başlatılıyor...</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Profil, Unvan & Başarımlar</h2>
+        <div id="profileInfo" style="font-size:0.88rem; line-height:1.6;">Yükleniyor...</div>
+        <div class="row" style="margin-top:10px;">
+          <button id="btnSolvePuzzle" class="secondary">Bulmaca Çöz</button>
+          <select id="themeSelect">
+            <option value="classic">Klasik Tema</option>
+            <option value="slate">Koyu Gri Tema</option>
+            <option value="ocean">Mavi Tema</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Liderlik Tablosu (Elo)</h2>
+        <ul id="leaderboardList" class="list"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Arkadaşlar & Meydan Okuma</h2>
+        <div class="row">
+          <input id="friendIdInput" type="text" placeholder="Arkadaş User ID" style="flex:1" />
+          <button id="btnAddFriend" class="secondary">Ekle</button>
+          <button id="btnChallenge" class="secondary">Meydan Oku</button>
+        </div>
+        <ul id="friendList" class="list"></ul>
+        <ul id="challengeList" class="list"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Arena Turnuva</h2>
+        <div class="row">
+          <button id="btnCreateTourney" class="secondary">Arena Oluştur</button>
+          <button id="btnJoinTourney" class="secondary">Arenaya Katıl</button>
+        </div>
+        <div id="tourneyStatus" style="font-size:0.85rem; color:#c5ccd6; margin-bottom:8px;">Henüz aktif turnuva yok.</div>
+        <ul id="tourneyList" class="list"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Özel Oda & Canlı İzleme</h2>
+        <div class="row">
+          <button id="btnCreateRoom" class="secondary">Oda Kur</button>
+          <input id="roomCodeInput" type="text" placeholder="Oda kodu" maxlength="6" style="width:110px; text-transform:uppercase" />
+          <button id="btnJoinRoom" class="secondary">Odaya Katıl</button>
+        </div>
+        <div id="roomStatus" style="font-size:0.85rem; color:#c5ccd6; margin-bottom:10px;">Oda kurunca 6 haneli kod panoya kopyalanır; arkadaşına gönder.</div>
+        <div class="row">
+          <input id="spectateInput" type="text" placeholder="İzlenecek maç ID" style="flex:1" />
+          <button id="btnSpectate" class="secondary">İzle</button>
+          <button id="btnStopSpectate" class="secondary">Bırak</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="promoModal" class="promo"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+    import { getDatabase, ref, set, push, get, update, remove, onValue, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
+    import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.0.0-beta.8/+esm";
+
+    /* ------------------------------------------------------------------ */
+    /*  FIREBASE                                                           */
+    /* ------------------------------------------------------------------ */
+    const firebaseConfig = {
+      apiKey: "AIzaSyBV4DryYFcVq8QJyHY5fOIJ1MMGa-Pc1d4",
+      authDomain: "santranc-b19f2.firebaseapp.com",
+      databaseURL: "https://santranc-b19f2-default-rtdb.firebaseio.com",
+      projectId: "santranc-b19f2",
+      storageBucket: "santranc-b19f2.firebasestorage.app",
+      messagingSenderId: "365008908414",
+      appId: "1:365008908414:web:fb9bd763d2da402ae9e82f"
+    };
+
+    // Yer tutucular doldurulmadıysa online özellikler kapalı kalır; bot, bulmaca ve analiz tahtası çalışır.
+    const FIREBASE_READY = !Object.values(firebaseConfig).some((v) => String(v).startsWith("SENIN_"));
+    let auth = null, db = null;
+    if (FIREBASE_READY) {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getDatabase(app);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  SABİTLER                                                           */
+    /* ------------------------------------------------------------------ */
+    const TIME_CONTROLS = {
+      bullet_1_0: { label: "1+0 Bullet", initialMs: 60000, incrementMs: 0 },
+      bullet_2_1: { label: "2+1 Bullet", initialMs: 120000, incrementMs: 1000 },
+      blitz_3_0: { label: "3+0 Blitz", initialMs: 180000, incrementMs: 0 },
+      blitz_3_2: { label: "3+2 Blitz", initialMs: 180000, incrementMs: 2000 },
+      blitz_5_0: { label: "5+0 Blitz", initialMs: 300000, incrementMs: 0 },
+      rapid_10_0: { label: "10+0 Rapid", initialMs: 600000, incrementMs: 0 },
+      rapid_15_10: { label: "15+10 Rapid", initialMs: 900000, incrementMs: 10000 }
+    };
+
+    // Her iki renk de dolu sembol; renk CSS ile veriliyor. \uFE0E emoji görünümünü engeller.
+    const PIECE_GLYPH = {
+      k: "♚\uFE0E", q: "♛\uFE0E", r: "♜\uFE0E", b: "♝\uFE0E", n: "♞\uFE0E", p: "♟\uFE0E"
+    };
+
+    const OPENINGS = [
+      { moves: ["e4", "e5"], name: "Açık Oyun (1.e4 e5)" },
+      { moves: ["e4", "e5", "f4"], name: "Kral Gambiti" },
+      { moves: ["e4", "e5", "Nf3", "Nc6", "Bc4"], name: "İtalyan Oyunu" },
+      { moves: ["e4", "e5", "Nf3", "Nc6", "Bb5"], name: "Ruy Lopez (İspanyol)" },
+      { moves: ["e4", "e5", "Nf3", "Nc6", "d4"], name: "İskoç Oyunu" },
+      { moves: ["e4", "c5"], name: "Sicilya Savunması" },
+      { moves: ["e4", "e6"], name: "Fransız Savunması" },
+      { moves: ["e4", "c6"], name: "Caro-Kann Savunması" },
+      { moves: ["e4", "d5"], name: "İskandinav Savunması" },
+      { moves: ["e4", "d6"], name: "Pirc / Modern" },
+      { moves: ["d4", "d5"], name: "Vezir Piyonu Oyunu" },
+      { moves: ["d4", "d5", "c4"], name: "Vezir Gambiti" },
+      { moves: ["d4", "Nf6", "c4", "g6"], name: "Kral Hint Savunması" },
+      { moves: ["d4", "Nf6", "Bf4"], name: "Londra Sistemi" },
+      { moves: ["c4"], name: "İngiliz Açılışı" },
+      { moves: ["Nf3"], name: "Réti Açılışı" }
+    ];
+
+    const ACHIEVEMENTS = {
+      first_game: { name: "İlk Maç", test: (u) => (u.gamesPlayed || 0) >= 1 },
+      first_win: { name: "İlk Galibiyet", test: (u) => (u.wins || 0) >= 1 },
+      games_10: { name: "10 Maç", test: (u) => (u.gamesPlayed || 0) >= 10 },
+      puzzle_10: { name: "10 Bulmaca", test: (u) => (u.puzzlesSolved || 0) >= 10 },
+      elo_1500: { name: "1500 Elo", test: (u) => (u.elo || 1200) >= 1500 }
+    };
+
+    // Mat-in-1 bulmacaları: oynanan hamle mat yapıyorsa doğru sayılır.
+    const PUZZLES = [
+      { title: "Arka sıra matı", fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1" },
+      { title: "Vezirle arka sıra matı", fen: "6k1/5ppp/8/8/8/8/8/Q5K1 w - - 0 1" },
+      { title: "Boğulmuş mat", fen: "6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1" },
+      { title: "Çoban matı", fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4" },
+      { title: "Aptal matı (siyah oynar)", fen: "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2" }
+    ];
+
+    /* ------------------------------------------------------------------ */
+    /*  YARDIMCILAR                                                        */
+    /* ------------------------------------------------------------------ */
+    const $ = (id) => document.getElementById(id);
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function cleanName(v) { return String(v || "").replace(/[<>]/g, "").trim().slice(0, 20); }
+
+    let audioCtx = null;
+    let soundEnabled = true;
+    try { soundEnabled = localStorage.getItem("mitchess_sound") !== "off"; } catch (_) {}
+    function beep(freq, ms, type = "sine", gainVal = 0.07) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = gainVal;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + ms / 1000);
+      } catch (_) {}
+    }
+
+    function calculateElo(playerElo, opponentElo, score, gamesPlayed = 30) {
+      let k = 24;
+      if (gamesPlayed < 20) k = 40;
+      else if (playerElo >= 2200) k = 16;
+      const expected = 1 / (1 + Math.pow(10, (opponentElo - playerElo) / 400));
+      const newElo = Math.round(playerElo + k * (score - expected));
+      return { newElo, delta: newElo - playerElo };
+    }
+
+    function getTitle(elo = 1200) {
+      if (elo >= 2200) return "GM • Büyük Usta";
+      if (elo >= 2000) return "IM • Uluslararası Usta";
+      if (elo >= 1800) return "CM • Usta Adayı";
+      if (elo >= 1500) return "CLB • Kulüp Oyuncusu";
+      return "NEW • Çaylak";
+    }
+
+    function detectOpening(sanList) {
+      let best = null;
+      for (const op of OPENINGS) {
+        if (sanList.length >= op.moves.length && op.moves.every((m, i) => sanList[i] === m)) {
+          if (!best || op.moves.length >= best.moves.length) best = op;
+        }
+      }
+      return best ? best.name : "Standart / Başlangıç";
+    }
+
+    function formatMs(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function copyText(t) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(t).catch(() => window.prompt("Kopyala:", t));
+      } else {
+        window.prompt("Kopyala:", t);
+      }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  DURUM                                                              */
+    /* ------------------------------------------------------------------ */
+    const START_FEN = new Chess().fen();
+
+    const state = {
+      userId: null, username: "Oyuncu", profile: null,
+      chess: new Chess(), startFen: START_FEN,
+      selectedSq: null, premove: null,
+      mode: "idle",               // idle (analiz) | bot | online | puzzle
+      gameOver: false, resultText: "", result: "*",
+      botColor: "b", botLevel: "medium", localClock: null,
+      matchId: null, matchData: null, myColor: "white", orientation: "white",
+      movesHistory: [], replayIndex: -1, autoReplayTimer: null,
+      lastMoveTime: Date.now(), tabSwitches: 0, suspiciousCount: 0,
+      unsubs: [], finishedFor: null, finalizing: false, handledDraw: null,
+      queueTc: null, queueKey: null, roomCode: null,
+      tournament: null, puzzle: null, puzzleIdx: 0, promoPending: false,
+      serverOffset: 0
+    };
+
+    const el = {
+      usernameInput: $("usernameInput"), timeControl: $("timeControl"), botLevel: $("botLevel"), botColor: $("botColor"),
+      board: $("board"), whiteClock: $("whiteClock"), blackClock: $("blackClock"),
+      openingLabel: $("openingLabel"), statusLine: $("statusLine"), movesBox: $("movesBox"),
+      logBox: $("logBox"), profileInfo: $("profileInfo"), leaderboardList: $("leaderboardList"),
+      chatInput: $("chatInput"), chatList: $("chatList"),
+      friendIdInput: $("friendIdInput"), friendList: $("friendList"), challengeList: $("challengeList"),
+      tourneyStatus: $("tourneyStatus"), tourneyList: $("tourneyList"),
+      themeSelect: $("themeSelect"), promoModal: $("promoModal"), btnSound: $("btnSound")
+    };
+
+    const nowMs = () => Date.now() + (state.serverOffset || 0);
+    const myLetter = () => (state.myColor === "white" ? "w" : "b");
+    const humanLetter = () => (state.botColor === "w" ? "b" : "w");
+    const isLive = () => state.replayIndex >= state.movesHistory.length - 1;
+
+    function log(msg) {
+      const div = document.createElement("div");
+      div.textContent = `[${new Date().toLocaleTimeString("tr-TR")}] ${msg}`;
+      el.logBox.appendChild(div);
+      while (el.logBox.children.length > 200) el.logBox.removeChild(el.logBox.firstChild);
+      el.logBox.scrollTop = el.logBox.scrollHeight;
+    }
+
+    function requireOnline() {
+      if (!FIREBASE_READY) { log("Firebase ayarları doldurulmadı: online özellikler kapalı (bot, bulmaca ve analiz çalışır)."); return false; }
+      if (!state.userId) { log("Giriş henüz tamamlanmadı, birkaç saniye sonra tekrar dene."); return false; }
+      return true;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  RENDER                                                             */
+    /* ------------------------------------------------------------------ */
+    function viewChess() {
+      if (isLive()) return state.chess;
+      return new Chess(state.replayIndex < 0 ? state.startFen : state.movesHistory[state.replayIndex].fen);
+    }
+
+    function renderBoard() {
+      const view = viewChess();
+      const b = view.board();
+      const flipped = state.orientation === "black";
+      const live = isLive();
+
+      const hints = new Map();
+      if (live && state.selectedSq) {
+        try {
+          state.chess.moves({ square: state.selectedSq, verbose: true }).forEach((m) => hints.set(m.to, !!m.captured));
+        } catch (_) {}
+      }
+
+      let checkSq = null;
+      if (view.inCheck()) {
+        const t = view.turn();
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          const p = b[r][c];
+          if (p && p.type === "k" && p.color === t) checkSq = `${"abcdefgh"[c]}${8 - r}`;
+        }
+      }
+
+      const rec = live ? state.movesHistory[state.movesHistory.length - 1] : state.movesHistory[state.replayIndex];
+
+      const frag = document.createDocumentFragment();
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const rowIdx = flipped ? 7 - r : r;
+          const colIdx = flipped ? 7 - c : c;
+          const sq = `${"abcdefgh"[colIdx]}${8 - rowIdx}`;
+          const cell = document.createElement("div");
+          cell.className = `sq ${(rowIdx + colIdx) % 2 === 0 ? "light" : "dark"}`;
+          cell.dataset.sq = sq;
+          if (rec && (rec.from === sq || rec.to === sq)) cell.classList.add("last");
+          if (checkSq === sq) cell.classList.add("check");
+          if (live && state.selectedSq === sq) cell.classList.add("selected");
+          if (hints.has(sq)) { cell.classList.add("hint"); if (hints.get(sq)) cell.classList.add("cap"); }
+          if (state.premove && (state.premove.from === sq || state.premove.to === sq)) cell.classList.add("premove");
+
+          const piece = b[rowIdx][colIdx];
+          if (piece) {
+            const span = document.createElement("span");
+            span.className = `pc ${piece.color === "w" ? "pw" : "pb"}`;
+            span.textContent = PIECE_GLYPH[piece.type];
+            cell.appendChild(span);
+          }
+          if (c === 0) { const k = document.createElement("span"); k.className = "coord rk"; k.textContent = String(8 - rowIdx); cell.appendChild(k); }
+          if (r === 7) { const k = document.createElement("span"); k.className = "coord fl"; k.textContent = "abcdefgh"[colIdx]; cell.appendChild(k); }
+          frag.appendChild(cell);
+        }
+      }
+      el.board.innerHTML = "";
+      el.board.appendChild(frag);
+    }
+
+    function renderMovesList() {
+      const h = state.movesHistory;
+      if (!h.length) { el.movesBox.textContent = "Henüz hamle yok."; return; }
+      let html = "";
+      for (let i = 0; i < h.length; i++) {
+        const whiteFirst = state.startFen === START_FEN || state.startFen.split(" ")[1] === "w";
+        const isWhiteMove = whiteFirst ? i % 2 === 0 : i % 2 === 1;
+        if (isWhiteMove) html += `<span class="no">${Math.floor((whiteFirst ? i : i + 1) / 2) + 1}.</span>`;
+        html += `<span class="mv${i === state.replayIndex ? " cur" : ""}" data-idx="${i}">${esc(h[i].san)}</span>`;
+      }
+      el.movesBox.innerHTML = html;
+      const cur = el.movesBox.querySelector(".cur");
+      if (cur) cur.scrollIntoView({ block: "nearest" });
+    }
+
+    function renderStatus() {
+      let txt = "";
+      if (state.gameOver) txt = state.resultText;
+      else if (state.mode === "puzzle") txt = `Bulmaca: ${state.puzzle?.title || ""} — ${state.chess.turn() === "w" ? "Beyaz" : "Siyah"} oynar, mat yap!`;
+      else {
+        const side = state.chess.turn() === "w" ? "Beyaz" : "Siyah";
+        txt = `Sıra: ${side}`;
+        if (state.chess.inCheck()) txt += " — ŞAH!";
+        if (state.mode === "online") txt += state.myColor === (state.chess.turn() === "w" ? "white" : "black") ? " (sen)" : " (rakip)";
+        if (state.mode === "idle") txt += " (analiz tahtası)";
+        if (state.mode === "spectate") txt += " (izleyici)";
+      }
+      if (!isLive()) txt += "  •  Geçmiş konum görüntüleniyor";
+      el.statusLine.textContent = txt;
+    }
+
+    function renderAll() {
+      renderBoard();
+      renderMovesList();
+      renderStatus();
+      el.openingLabel.textContent = state.mode === "puzzle"
+        ? "Bulmaca modu"
+        : `Açılış: ${detectOpening(state.movesHistory.map((m) => m.san))}`;
+    }
+
+    function askPromotion(colorLetter) {
+      return new Promise((resolve) => {
+        el.promoModal.innerHTML = `<div class="box">${["q", "r", "b", "n"].map((p) => `<button data-p="${p}">${PIECE_GLYPH[p]}</button>`).join("")}</div>`;
+        el.promoModal.classList.add("open");
+        const handler = (e) => {
+          const btn = e.target.closest("button");
+          if (!btn && e.target !== el.promoModal) return;
+          el.promoModal.classList.remove("open");
+          el.promoModal.removeEventListener("click", handler);
+          resolve(btn ? btn.dataset.p : null);
+        };
+        el.promoModal.addEventListener("click", handler);
+      });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  SAAT                                                               */
+    /* ------------------------------------------------------------------ */
+    function getClocks() {
+      if ((state.mode === "online" || state.mode === "spectate") && state.matchData) {
+        const d = state.matchData;
+        let w = d.white.remainingMs, b = d.black.remainingMs;
+        const running = d.status === "active";
+        if (running) {
+          const spent = Math.max(0, nowMs() - (d.lastTurnTimestamp || nowMs()));
+          if (d.turn === "white") w -= spent; else b -= spent;
+        }
+        return { w, b, running };
+      }
+      if (state.mode === "bot" && state.localClock) {
+        const c = state.localClock;
+        let w = c.w, b = c.b;
+        const running = !state.gameOver;
+        if (running) {
+          const spent = Date.now() - c.lastTs;
+          if (c.turn === "w") w -= spent; else b -= spent;
+        }
+        return { w, b, running };
+      }
+      const tc = TIME_CONTROLS[el.timeControl.value];
+      return { w: tc.initialMs, b: tc.initialMs, running: false };
+    }
+
+    let tickN = 0;
+    function tick() {
+      const c = getClocks();
+      el.whiteClock.textContent = `Beyaz: ${formatMs(c.w)}`;
+      el.blackClock.textContent = `Siyah: ${formatMs(c.b)}`;
+      if (c.running) {
+        if (state.mode === "online" && state.matchData) {
+          const turn = state.matchData.turn;
+          if ((turn === "white" ? c.w : c.b) <= 0) reportTimeout(turn);
+        } else if (state.mode === "bot" && state.localClock) {
+          const t = state.localClock.turn;
+          if ((t === "w" ? c.w : c.b) <= 0) endLocalGame(t === "w" ? "0-1" : "1-0", "Süre bitti");
+        }
+      }
+      if (++tickN % 40 === 0) renderTournament();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  OYUN DURUMU                                                        */
+    /* ------------------------------------------------------------------ */
+    function detachMatch() {
+      state.unsubs.forEach((u) => { try { u(); } catch (_) {} });
+      state.unsubs = [];
+    }
+
+    function stopAutoReplay() {
+      if (state.autoReplayTimer) { clearInterval(state.autoReplayTimer); state.autoReplayTimer = null; }
+    }
+
+    function resetGame(mode) {
+      stopAutoReplay();
+      detachMatch();
+      state.chess = new Chess();
+      state.startFen = START_FEN;
+      state.movesHistory = [];
+      state.replayIndex = -1;
+      state.selectedSq = null;
+      state.premove = null;
+      state.gameOver = false;
+      state.resultText = "";
+      state.result = "*";
+      state.mode = mode;
+      state.lastMoveTime = Date.now();
+      state.puzzle = null;
+      state.localClock = null;
+      state.matchData = null;
+      state.matchId = null;
+      state.finalizing = false;
+      state.handledDraw = null;
+      state.suspiciousCount = 0;
+      state.tabSwitches = 0;
+      state.orientation = "white";
+      el.chatList.innerHTML = "";
+    }
+
+    function blockedByActiveMatch() {
+      if (state.mode === "online" && !state.gameOver && state.matchData?.status === "active") {
+        log("Devam eden online maç var. Önce maçı bitir veya terk et.");
+        return true;
+      }
+      return false;
+    }
+
+    function gameOverInfo() {
+      const c = state.chess;
+      if (!c.isGameOver()) return null;
+      if (c.isCheckmate()) {
+        const winner = c.turn() === "w" ? "black" : "white";
+        return { result: winner === "white" ? "1-0" : "0-1", winner, reason: "Şah Mat" };
+      }
+      let reason = "Beraberlik";
+      if (c.isStalemate()) reason = "Pat";
+      else if (c.isInsufficientMaterial()) reason = "Yetersiz materyal";
+      else if (c.isThreefoldRepetition()) reason = "Üç kez tekrar";
+      else if (c.isDraw()) reason = "50 hamle kuralı";
+      return { result: "1/2-1/2", winner: null, reason };
+    }
+
+    function resultLabel(result) {
+      if (result === "1-0") return "Beyaz kazandı";
+      if (result === "0-1") return "Siyah kazandı";
+      return "Berabere";
+    }
+
+    function endLocalGame(result, reason) {
+      if (state.gameOver) return;
+      state.gameOver = true;
+      state.result = result;
+      state.resultText = `${resultLabel(result)} (${reason})`;
+      log(`Oyun bitti: ${state.resultText}`);
+      beep(660, 160, "sine", 0.1);
+      state.selectedSq = null;
+      renderAll();
+    }
+
+    async function handleGameOver(info) {
+      if (state.mode === "online" && state.matchData) {
+        const wId = state.matchData.white.id, bId = state.matchData.black.id;
+        const winnerId = info.winner ? (info.winner === "white" ? wId : bId) : "draw";
+        await finalizeOnlineMatch(wId, bId, winnerId, !info.winner, info.result, info.reason);
+      } else {
+        endLocalGame(info.result, info.reason);
+      }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  HAMLE                                                              */
+    /* ------------------------------------------------------------------ */
+    async function executeMove(from, to, promotion = "q", opts = {}) {
+      if (state.gameOver) return false;
+      const letter = state.chess.turn();
+
+      let d = null, rem = null;
+      if (state.mode === "online") {
+        d = state.matchData;
+        if (!d || d.status !== "active" || letter !== myLetter()) return false;
+        const tc = TIME_CONTROLS[d.timeControlKey] || TIME_CONTROLS.blitz_3_2;
+        const spent = Math.max(0, nowMs() - (d.lastTurnTimestamp || nowMs()));
+        rem = d[state.myColor].remainingMs - spent;
+        if (rem <= 0) { reportTimeout(state.myColor); return false; }
+        rem += tc.incrementMs;
+      }
+
+      let moveObj = null;
+      try { moveObj = state.chess.move({ from, to, promotion }); } catch (_) { moveObj = null; }
+      if (!moveObj) { renderAll(); return false; }
+
+      // Bulmaca: hamle mat yapmıyorsa geri al
+      if (state.mode === "puzzle") {
+        if (!state.chess.isCheckmate()) {
+          state.chess.undo();
+          log("Yanlış hamle, tekrar dene.");
+          beep(150, 120, "square", 0.06);
+          state.selectedSq = null;
+          renderAll();
+          return false;
+        }
+      }
+
+      const now = Date.now();
+      const elapsedMs = now - state.lastMoveTime;
+      state.lastMoveTime = now;
+
+      if (state.mode === "online" && !opts.premove && state.movesHistory.length > 1 && elapsedMs < 180) {
+        state.suspiciousCount += 1;
+        log(`Uyarı: Çok hızlı hamle (${elapsedMs} ms) kaydedildi.`);
+      }
+
+      if (state.chess.inCheck()) beep(540, 120, "sine", 0.11);
+      else if (moveObj.captured) beep(190, 75, "sawtooth", 0.09);
+      else beep(320, 45, "triangle", 0.07);
+
+      const rec = {
+        moveNumber: state.movesHistory.length + 1,
+        san: moveObj.san, from: moveObj.from, to: moveObj.to,
+        fen: state.chess.fen(), elapsedMs, tabSwitches: state.tabSwitches,
+        by: state.userId || "local", timestamp: now
+      };
+      state.movesHistory.push(rec);
+      state.replayIndex = state.movesHistory.length - 1;
+      state.selectedSq = null;
+      state.premove = null;
+
+      // Bot maçı yerel saat
+      if (state.mode === "bot" && state.localClock) {
+        const c = state.localClock;
+        const tc = TIME_CONTROLS[c.tcKey];
+        c[c.turn] = c[c.turn] - (now - c.lastTs) + tc.incrementMs;
+        c.turn = c.turn === "w" ? "b" : "w";
+        c.lastTs = now;
+      }
+      renderAll();
+
+      if (state.mode === "online") {
+        const mid = state.matchId;
+        const mk = push(ref(db, `matches/${mid}/moves`)).key;
+        const next = state.myColor === "white" ? "black" : "white";
+        try {
+          await update(ref(db), {
+            [`matches/${mid}/moves/${mk}`]: rec,
+            [`matches/${mid}/${state.myColor}/remainingMs`]: rem,
+            [`matches/${mid}/turn`]: next,
+            [`matches/${mid}/lastTurnTimestamp`]: nowMs(),
+            [`matches/${mid}/currentFen`]: rec.fen,
+            [`matches/${mid}/flags/${state.userId}`]: { tabSwitches: state.tabSwitches, fastMoves: state.suspiciousCount }
+          });
+        } catch (err) {
+          log(`Hamle gönderilemedi: ${err.message}`);
+          state.chess.undo();
+          state.movesHistory.pop();
+          state.replayIndex = state.movesHistory.length - 1;
+          renderAll();
+          return false;
+        }
+      }
+
+      if (state.mode === "puzzle") { await onPuzzleSolved(); return true; }
+
+      const info = gameOverInfo();
+      if (info) await handleGameOver(info);
+      else if (state.mode === "bot") maybeBotMove();
+      return true;
+    }
+
+    async function handleSquareClick(sq) {
+      if (state.gameOver || !isLive() || state.promoPending || state.mode === "spectate") return;
+      const mode = state.mode;
+      const turn = state.chess.turn();
+      const piece = state.chess.get(sq);
+
+      const mine = (p) => {
+        if (!p) return false;
+        if (mode === "online") return p.color === myLetter();
+        if (mode === "bot") return p.color === humanLetter();
+        return p.color === turn; // analiz / bulmaca
+      };
+      const myTurn =
+        mode === "online" ? turn === myLetter() && state.matchData?.status === "active"
+        : mode === "bot" ? turn === humanLetter()
+        : true;
+
+      if (!state.selectedSq) {
+        if (mine(piece)) { state.selectedSq = sq; renderBoard(); }
+        return;
+      }
+      const from = state.selectedSq;
+      if (from === sq) { state.selectedSq = null; renderBoard(); return; }
+      if (mine(piece)) { state.selectedSq = sq; renderBoard(); return; }
+
+      state.selectedSq = null;
+      const fromPiece = state.chess.get(from);
+      if (!fromPiece) { renderBoard(); return; }
+
+      if (!myTurn) {
+        if (mode === "online") {
+          state.premove = { from, to: sq, promotion: "q" };
+          log(`Ön hamle (Premove) ayarlandı: ${from} → ${sq} (iptal: sağ tık)`);
+        }
+        renderBoard();
+        return;
+      }
+
+      const cands = state.chess.moves({ square: from, verbose: true }).filter((m) => m.to === sq);
+      if (!cands.length) { renderBoard(); return; }
+
+      let promo = "q";
+      if (cands[0].promotion) {
+        state.promoPending = true;
+        const choice = await askPromotion(fromPiece.color);
+        state.promoPending = false;
+        if (!choice) { renderBoard(); return; }
+        promo = choice;
+      }
+      await executeMove(from, sq, promo);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  BOT                                                                */
+    /* ------------------------------------------------------------------ */
+    const PIECE_VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+
+    function evaluate(chess) {
+      let s = 0;
+      for (const row of chess.board()) for (const p of row) {
+        if (p) s += (p.color === "w" ? 1 : -1) * PIECE_VAL[p.type];
+      }
+      return s;
+    }
+    function evalSide(chess) { const e = evaluate(chess); return chess.turn() === "w" ? e : -e; }
+
+    function search(chess, depth, alpha, beta) {
+      const moves = chess.moves();
+      if (!moves.length) return chess.inCheck() ? -100000 - depth : 0;
+      if (depth === 0) return evalSide(chess);
+      moves.sort((a, b) => (b.includes("x") ? 1 : 0) - (a.includes("x") ? 1 : 0));
+      let best = -Infinity;
+      for (const m of moves) {
+        chess.move(m);
+        const sc = -search(chess, depth - 1, -beta, -alpha);
+        chess.undo();
+        if (sc > best) best = sc;
+        if (best > alpha) alpha = best;
+        if (alpha >= beta) break;
+      }
+      return best;
+    }
+
+    function chooseBotMove() {
+      const legal = state.chess.moves({ verbose: true });
+      if (!legal.length) return null;
+      if (state.botLevel === "easy") return legal[Math.floor(Math.random() * legal.length)];
+      const sim = new Chess(state.chess.fen());
+      const depth = legal.length > 28 ? 1 : 2;
+      let best = null, bestScore = -Infinity;
+      for (const mv of legal) {
+        sim.move(mv.san);
+        const sc = -search(sim, depth, -Infinity, Infinity) + Math.random() * 8;
+        sim.undo();
+        if (sc > bestScore) { bestScore = sc; best = mv; }
+      }
+      return best;
+    }
+
+    function maybeBotMove() {
+      if (state.mode !== "bot" || state.gameOver || state.chess.turn() !== state.botColor) return;
+      setTimeout(runBotTurn, 350);
+    }
+
+    function runBotTurn() {
+      if (state.mode !== "bot" || state.gameOver || state.chess.turn() !== state.botColor) return;
+      const mv = chooseBotMove();
+      if (mv) executeMove(mv.from, mv.to, mv.promotion || "q");
+    }
+
+    function botEvalForBot() {
+      const e = evaluate(state.chess);
+      return state.botColor === "w" ? e : -e;
+    }
+
+    function startBotGame() {
+      if (blockedByActiveMatch()) return;
+      cancelQueue();
+      resetGame("bot");
+      state.botLevel = el.botLevel.value;
+      const pick = el.botColor.value === "random" ? (Math.random() < 0.5 ? "white" : "black") : el.botColor.value;
+      state.botColor = pick === "white" ? "b" : "w";
+      state.orientation = pick;
+      const tcKey = el.timeControl.value, tc = TIME_CONTROLS[tcKey];
+      state.localClock = { w: tc.initialMs, b: tc.initialMs, turn: "w", lastTs: Date.now(), tcKey };
+      renderAll();
+      log(`Bot maçı başladı (${state.botLevel}, ${tc.label}). Sen ${pick === "white" ? "Beyaz" : "Siyah"} oynuyorsun.`);
+      maybeBotMove();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  BULMACA                                                            */
+    /* ------------------------------------------------------------------ */
+    function startPuzzle() {
+      if (blockedByActiveMatch()) return;
+      cancelQueue();
+      const p = PUZZLES[state.puzzleIdx++ % PUZZLES.length];
+      resetGame("puzzle");
+      state.chess = new Chess(p.fen);
+      state.startFen = p.fen;
+      state.puzzle = p;
+      state.orientation = state.chess.turn() === "w" ? "white" : "black";
+      renderAll();
+      log(`Bulmaca: ${p.title}. Tek hamlede mat yap.`);
+    }
+
+    async function onPuzzleSolved() {
+      state.gameOver = true;
+      state.resultText = "Bulmaca çözüldü! Yeni bulmaca için butona bas.";
+      renderStatus();
+      beep(660, 160, "sine", 0.1);
+      if (!FIREBASE_READY || !state.userId || !state.profile) { log("Bulmaca çözüldü! (Puan kaydı için Firebase gerekli)"); return; }
+      const nextPuz = (state.profile.puzzleRating || 1200) + 10;
+      await update(ref(db, `users/${state.userId}`), {
+        puzzleRating: nextPuz, puzzlesSolved: (state.profile.puzzlesSolved || 0) + 1
+      });
+      await unlockAchievements();
+      log(`Bulmaca çözüldü! Yeni Bulmaca Puanı: ${nextPuz}`);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  ONLINE MAÇ                                                         */
+    /* ------------------------------------------------------------------ */
+    async function createMatch(whiteId, whiteName, blackId, blackName, tcKey) {
+      const tc = TIME_CONTROLS[tcKey] || TIME_CONTROLS.blitz_3_2;
+      const mid = push(ref(db, "matches")).key;
+      await update(ref(db), {
+        [`matches/${mid}`]: {
+          matchId: mid, status: "active", timeControlKey: tcKey,
+          white: { id: whiteId, username: whiteName, remainingMs: tc.initialMs },
+          black: { id: blackId, username: blackName, remainingMs: tc.initialMs },
+          turn: "white", lastTurnTimestamp: nowMs(), createdAt: nowMs()
+        },
+        [`activeMatch/${whiteId}`]: mid,
+        [`activeMatch/${blackId}`]: mid
+      });
+      return mid;
+    }
+
+    function cancelQueue() {
+      if (state.queueKey && state.queueTc && db) {
+        remove(ref(db, `matchmaking/${state.queueTc}/${state.queueKey}`)).catch(() => {});
+      }
+      state.queueKey = null;
+      state.queueTc = null;
+    }
+
+    function attachMatchListeners(matchId) {
+      resetGame("online");
+      state.matchId = matchId;
+      state.lastMoveTime = Date.now();
+
+      state.unsubs.push(onValue(ref(db, `matches/${matchId}`), (snap) => {
+        if (!snap.exists() || state.matchId !== matchId) return;
+        const data = snap.val();
+        state.matchData = data;
+        state.myColor = data.white.id === state.userId ? "white" : "black";
+        if (state.orientation !== state.myColor) { state.orientation = state.myColor; renderBoard(); }
+
+        const offer = data.drawOffer;
+        if (offer && offer.by !== state.userId && offer.status === "pending" && state.handledDraw !== `${offer.at}-pending`) {
+          state.handledDraw = `${offer.at}-pending`;
+          if (confirm("Rakip beraberlik teklif etti. Kabul ediyor musun?")) {
+            update(ref(db, `matches/${matchId}/drawOffer`), { status: "accepted" });
+            finalizeOnlineMatch(data.white.id, data.black.id, "draw", true, "1/2-1/2", "Anlaşmalı beraberlik");
+          } else {
+            update(ref(db, `matches/${matchId}/drawOffer`), { status: "declined" });
+          }
+        }
+        if (offer && offer.by === state.userId && offer.status === "declined" && state.handledDraw !== `${offer.at}-declined`) {
+          state.handledDraw = `${offer.at}-declined`;
+          log("Rakip beraberlik teklifini reddetti.");
+        }
+
+        if (data.status === "finished" && state.finishedFor !== matchId) {
+          state.finishedFor = matchId;
+          onMatchFinished(data);
+        }
+        renderStatus();
+      }));
+
+      state.unsubs.push(onValue(ref(db, `matches/${matchId}/moves`), (snap) => syncMoves(snap.val())));
+
+      state.unsubs.push(onValue(ref(db, `matches/${matchId}/chat`), (snap) => {
+        if (!snap.exists()) { el.chatList.innerHTML = ""; return; }
+        const msgs = Object.values(snap.val()).sort((a, b) => a.timestamp - b.timestamp);
+        el.chatList.innerHTML = msgs.map((m) => `<li><strong>${esc(m.senderName)}:</strong> ${esc(m.text)}</li>`).join("");
+        el.chatList.scrollTop = el.chatList.scrollHeight;
+      }));
+
+      renderAll();
+      log(`Maç başladı: ${matchId}`);
+    }
+
+    function syncMoves(obj) {
+      const list = obj ? Object.values(obj).sort((a, b) => a.moveNumber - b.moveNumber) : [];
+      const wasLive = isLive();
+      const sans = list.map((m) => m.san);
+      const cur = state.chess.history();
+      const prefix = cur.length <= sans.length && cur.every((s, i) => s === sans[i]);
+      let added = 0;
+      if (prefix) {
+        for (let i = cur.length; i < sans.length; i++) {
+          try { state.chess.move(sans[i]); added++; } catch (_) { break; }
+        }
+      } else {
+        const c = new Chess();
+        for (const s of sans) { try { c.move(s); } catch (_) { break; } }
+        state.chess = c;
+        added = 1;
+      }
+      state.movesHistory = list;
+      if (wasLive) state.replayIndex = list.length - 1;
+      if (added) {
+        state.lastMoveTime = Date.now();
+        state.selectedSq = null;
+        const last = list[list.length - 1];
+        if (last && last.by !== state.userId) {
+          if (state.chess.inCheck()) beep(540, 120, "sine", 0.11); else beep(320, 45, "triangle", 0.07);
+        }
+      }
+      renderAll();
+
+      if (added && state.premove && state.matchData?.status === "active" && state.chess.turn() === myLetter()) {
+        const pm = state.premove;
+        state.premove = null;
+        executeMove(pm.from, pm.to, pm.promotion, { premove: true });
+      }
+    }
+
+    async function reportTimeout(loserColor) {
+      const d = state.matchData;
+      if (state.finalizing || !d || d.status !== "active") return;
+      state.finalizing = true;
+      const winnerColor = loserColor === "white" ? "black" : "white";
+      try {
+        await finalizeOnlineMatch(d.white.id, d.black.id, d[winnerColor].id, false, winnerColor === "white" ? "1-0" : "0-1", "Süre bitti");
+      } catch (err) {
+        log(`Süre bitişi işlenemedi: ${err.message}`);
+      } finally {
+        state.finalizing = false;
+      }
+    }
+
+    // Sadece bir istemci bitirir (transaction ile "active" → "finalizing"), çifte Elo hesabını önler.
+    async function finalizeOnlineMatch(whiteId, blackId, winnerId, isDraw, resultStr, reason = "") {
+      const mid = state.matchId;
+      if (!mid) return;
+      const tx = await runTransaction(ref(db, `matches/${mid}/status`), (cur) => (cur === "active" || cur === null ? "finalizing" : undefined));
+      if (!tx.committed) return;
+
+      const [wSnap, bSnap] = await Promise.all([get(ref(db, `users/${whiteId}`)), get(ref(db, `users/${blackId}`))]);
+      if (!wSnap.exists() || !bSnap.exists()) {
+        await set(ref(db, `matches/${mid}/status`), "finished");
+        return;
+      }
+      const w = wSnap.val(), b = bSnap.val();
+      const wScore = isDraw ? 0.5 : (winnerId === whiteId ? 1 : 0);
+      const bScore = isDraw ? 0.5 : (winnerId === blackId ? 1 : 0);
+      const wCalc = calculateElo(w.elo || 1200, b.elo || 1200, wScore, w.gamesPlayed || 0);
+      const bCalc = calculateElo(b.elo || 1200, w.elo || 1200, bScore, b.gamesPlayed || 0);
+
+      await update(ref(db), {
+        [`users/${whiteId}/elo`]: wCalc.newElo,
+        [`users/${whiteId}/gamesPlayed`]: (w.gamesPlayed || 0) + 1,
+        [`users/${whiteId}/wins`]: (w.wins || 0) + (wScore === 1 ? 1 : 0),
+        [`users/${whiteId}/losses`]: (w.losses || 0) + (wScore === 0 ? 1 : 0),
+        [`users/${whiteId}/draws`]: (w.draws || 0) + (wScore === 0.5 ? 1 : 0),
+        [`users/${blackId}/elo`]: bCalc.newElo,
+        [`users/${blackId}/gamesPlayed`]: (b.gamesPlayed || 0) + 1,
+        [`users/${blackId}/wins`]: (b.wins || 0) + (bScore === 1 ? 1 : 0),
+        [`users/${blackId}/losses`]: (b.losses || 0) + (bScore === 0 ? 1 : 0),
+        [`users/${blackId}/draws`]: (b.draws || 0) + (bScore === 0.5 ? 1 : 0),
+        [`matches/${mid}/ratingDelta`]: { white: wCalc.delta, black: bCalc.delta },
+        [`matches/${mid}/result`]: resultStr,
+        [`matches/${mid}/reason`]: reason,
+        [`matches/${mid}/finishedAt`]: nowMs(),
+        [`activeMatch/${whiteId}`]: null,
+        [`activeMatch/${blackId}`]: null,
+        [`matches/${mid}/status`]: "finished"
+      });
+    }
+
+    async function onMatchFinished(data) {
+      state.gameOver = true;
+      state.result = data.result || "*";
+      state.selectedSq = null;
+      state.premove = null;
+      const me = state.myColor;
+      let outcome = "draw";
+      if (data.result === "1-0") outcome = me === "white" ? "win" : "loss";
+      else if (data.result === "0-1") outcome = me === "black" ? "win" : "loss";
+      const delta = data.ratingDelta?.[me];
+      state.resultText = `${resultLabel(data.result)}${data.reason ? ` (${data.reason})` : ""}`;
+      log(`Maç bitti: ${state.resultText}${typeof delta === "number" ? ` — Elo ${delta >= 0 ? "+" : ""}${delta}` : ""}`);
+      beep(660, 160, "sine", 0.1);
+      renderAll();
+      try { await awardTournamentPoints(outcome); } catch (e) { log(`Turnuva puanı işlenemedi: ${e.message}`); }
+      try { await reportFairPlay(data); } catch (e) { log(`Fair-play özeti yazılamadı: ${e.message}`); }
+      try { await unlockAchievements(); } catch (_) {}
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  KULLANICI / PROFİL                                                 */
+    /* ------------------------------------------------------------------ */
+    async function unlockAchievements() {
+      if (!FIREBASE_READY || !state.userId) return;
+      const snap = await get(ref(db, `users/${state.userId}`));
+      if (!snap.exists()) return;
+      const u = snap.val();
+      const have = u.achievements || {};
+      const add = {};
+      for (const [k, a] of Object.entries(ACHIEVEMENTS)) {
+        if (!have[k] && a.test(u)) add[k] = Date.now();
+      }
+      if (Object.keys(add).length) {
+        await update(ref(db, `users/${state.userId}/achievements`), add);
+        log(`Yeni başarım: ${Object.keys(add).map((k) => ACHIEVEMENTS[k].name).join(", ")}`);
+      }
+    }
+
+    function renderProfile() {
+      const p = state.profile;
+      if (!p) return;
+      const ach = Object.keys(p.achievements || {}).map((k) => ACHIEVEMENTS[k]?.name).filter(Boolean);
+      el.profileInfo.innerHTML = `
+        <strong>${esc(p.username)}</strong> (${getTitle(p.elo)})<br/>
+        Elo: <strong>${p.elo}</strong> | Bulmaca: <strong>${p.puzzleRating || 1200}</strong> (${p.puzzlesSolved || 0} çözüm)<br/>
+        W/D/L: ${p.wins || 0}/${p.draws || 0}/${p.losses || 0} | Rozet: ${ach.length}<br/>
+        <small>${ach.length ? ach.map(esc).join(" • ") : "Henüz rozet yok"}</small><br/>
+        <small>ID: <code data-copy="${esc(state.userId)}" style="cursor:pointer">${esc(state.userId)}</code> (kopyalamak için tıkla)</small>
+      `;
+    }
+
+    async function initUser() {
+      const cred = await signInAnonymously(auth);
+      state.userId = cred.user.uid;
+
+      onValue(ref(db, ".info/serverTimeOffset"), (s) => { state.serverOffset = s.val() || 0; });
+
+      const uRef = ref(db, `users/${state.userId}`);
+      const snap = await get(uRef);
+      if (snap.exists()) {
+        state.username = snap.val().username || state.username;
+      } else {
+        state.username = cleanName(el.usernameInput.value) || `Oyuncu_${state.userId.slice(0, 5)}`;
+        await set(uRef, {
+          username: state.username, elo: 1200, puzzleRating: 1200, puzzlesSolved: 0,
+          wins: 0, losses: 0, draws: 0, gamesPlayed: 0, achievements: {}
+        });
+      }
+      el.usernameInput.value = state.username;
+
+      const presRef = ref(db, `presence/${state.userId}`);
+      onValue(ref(db, ".info/connected"), (cSnap) => {
+        if (cSnap.val() === true) {
+          onDisconnect(presRef).set({ online: false, lastSeen: Date.now() });
+          set(presRef, { online: true, lastSeen: Date.now() });
+        }
+      });
+
+      onValue(uRef, (s) => {
+        if (!s.exists()) return;
+        state.profile = s.val();
+        renderProfile();
+      });
+
+      onValue(ref(db, "users"), (s) => {
+        if (!s.exists()) return;
+        const arr = Object.entries(s.val()).map(([id, d]) => ({ id, ...d }))
+          .sort((a, b) => (b.elo || 1200) - (a.elo || 1200)).slice(0, 10);
+        el.leaderboardList.innerHTML = arr.map((p, i) =>
+          `<li${p.id === state.userId ? ' style="color:#74c0fc"' : ""}>#${i + 1} <strong>${esc(p.username)}</strong> — ${p.elo || 1200} Elo</li>`).join("");
+      });
+
+      onValue(ref(db, `friends/${state.userId}`), async (s) => {
+        if (!s.exists()) { el.friendList.innerHTML = "<li>Henüz arkadaş yok.</li>"; return; }
+        const rows = await Promise.all(Object.keys(s.val()).map(async (fid) => {
+          const [uS, pS] = await Promise.all([get(ref(db, `users/${fid}`)), get(ref(db, `presence/${fid}`))]);
+          const name = uS.exists() ? uS.val().username : fid;
+          const online = pS.exists() && pS.val().online ? "🟢" : "⚪";
+          return `<li class="pick" data-id="${esc(fid)}">${online} ${esc(name)} <small>(${esc(fid.slice(0, 6))})</small></li>`;
+        }));
+        el.friendList.innerHTML = rows.join("");
+      });
+
+      onValue(ref(db, `challenges/${state.userId}`), (s) => {
+        if (!s.exists()) { el.challengeList.innerHTML = ""; return; }
+        const pending = Object.entries(s.val()).filter(([, v]) => v.status === "pending");
+        el.challengeList.innerHTML = pending.map(([cid, v]) => `
+          <li>Davet: <strong>${esc(v.challengerName)}</strong> (${esc(TIME_CONTROLS[v.timeControlKey]?.label || v.timeControlKey)})
+            <button data-act="accept" data-cid="${esc(cid)}">Kabul</button>
+            <button class="secondary" data-act="decline" data-cid="${esc(cid)}">Reddet</button></li>
+        `).join("");
+      });
+
+      // Maç bulunduğunda (eşleşme veya davet) iki oyuncu da buradan maça bağlanır.
+      onValue(ref(db, `activeMatch/${state.userId}`), (s) => {
+        const mid = s.val();
+        if (mid && mid !== state.matchId) {
+          state.queueKey = null; state.queueTc = null;
+          if (state.roomCode) {
+            const rc = state.roomCode;
+            state.roomCode = null;
+            onDisconnect(ref(db, `privateRooms/${rc}`)).cancel().catch(() => {});
+            remove(ref(db, `privateRooms/${rc}`)).catch(() => {});
+            setRoomStatus("Rakip katıldı, maç başladı.");
+          }
+          attachMatchListeners(mid);
+        }
+      });
+
+      onValue(ref(db, "tournaments"), (s) => {
+        const all = s.val() || {};
+        const list = Object.entries(all).map(([id, t]) => ({ id, ...t }))
+          .filter((t) => (t.endsAt || 0) > nowMs())
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.tournament = list[0] || null;
+        renderTournament();
+      });
+
+      log(`Giriş yapıldı: ${state.username} (ID: ${state.userId.slice(0, 8)}...)`);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  TURNUVA                                                            */
+    /* ------------------------------------------------------------------ */
+    function renderTournament() {
+      const t = state.tournament;
+      if (!t) {
+        el.tourneyStatus.textContent = "Henüz aktif turnuva yok. Bir arena oluşturabilirsin.";
+        el.tourneyList.innerHTML = "";
+        return;
+      }
+      const minsLeft = Math.max(0, Math.ceil((t.endsAt - nowMs()) / 60000));
+      const mine = t.standings?.[state.userId];
+      el.tourneyStatus.textContent = `${t.title || "Arena"} — kalan ${minsLeft} dk` +
+        (mine ? ` | Puanın: ${mine.points || 0} (Seri: ${mine.streak || 0})` : " | Katılmadın");
+      const rows = Object.values(t.standings || {}).sort((a, b) => (b.points || 0) - (a.points || 0)).slice(0, 10);
+      el.tourneyList.innerHTML = rows.length
+        ? rows.map((r, i) => `<li>#${i + 1} <strong>${esc(r.username)}</strong> — ${r.points || 0} puan</li>`).join("")
+        : "<li>Henüz katılımcı yok.</li>";
+    }
+
+    async function awardTournamentPoints(outcome) {
+      const t = state.tournament;
+      const cur = t?.standings?.[state.userId];
+      if (!t || !cur || (t.endsAt || 0) < nowMs()) return;
+      let streak = cur.streak || 0, add = 0;
+      if (outcome === "win") { streak += 1; add = streak >= 2 ? 4 : 2; }
+      else if (outcome === "draw") { streak = 0; add = 1; }
+      else streak = 0;
+      await update(ref(db, `tournaments/${t.id}/standings/${state.userId}`), { points: (cur.points || 0) + add, streak });
+      log(`Turnuva: +${add} puan (seri: ${streak})`);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  OLAYLAR                                                            */
+    /* ------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------ */
+    /*  ÖZEL ODA                                                           */
+    /* ------------------------------------------------------------------ */
+    function setRoomStatus(t) { $("roomStatus").textContent = t; }
+
+    function cancelRoom() {
+      if (!state.roomCode || !db) return;
+      const r = ref(db, `privateRooms/${state.roomCode}`);
+      onDisconnect(r).cancel().catch(() => {});
+      remove(r).catch(() => {});
+      state.roomCode = null;
+    }
+
+    async function createPrivateRoom() {
+      if (!requireOnline()) return;
+      if (state.roomCode) { cancelRoom(); setRoomStatus("Oda kapatıldı."); log("Özel oda kapatıldı."); return; }
+      if (blockedByActiveMatch()) return;
+      cancelQueue();
+      const tcKey = el.timeControl.value;
+      let code = null;
+      for (let i = 0; i < 5 && !code; i++) {
+        const c = Math.random().toString(36).substring(2, 8).toUpperCase();
+        if (c.length !== 6) continue;
+        const tx = await runTransaction(ref(db, `privateRooms/${c}`), (cur) =>
+          cur ? undefined : { roomCode: c, status: "waiting", timeControlKey: tcKey, host: { id: state.userId, username: state.username }, createdAt: Date.now() });
+        if (tx.committed) code = c;
+      }
+      if (!code) { log("Oda kodu üretilemedi, tekrar dene."); return; }
+      state.roomCode = code;
+      onDisconnect(ref(db, `privateRooms/${code}`)).remove();
+      copyText(code);
+      setRoomStatus(`Oda kodu: ${code} (${TIME_CONTROLS[tcKey].label}) — rakip bekleniyor. Kapatmak için tekrar "Oda Kur".`);
+      log(`Özel oda kuruldu: ${code}`);
+    }
+
+    async function joinPrivateRoom(rawCode) {
+      if (!requireOnline()) return;
+      const code = (rawCode || "").trim().toUpperCase();
+      if (!code) { log("Oda kodunu gir."); return; }
+      if (blockedByActiveMatch()) return;
+      const roomRef = ref(db, `privateRooms/${code}`);
+      const snap = await get(roomRef);
+      if (!snap.exists()) { log("Oda bulunamadı."); return; }
+      const room = snap.val();
+      if (room.status !== "waiting") { log("Oda dolu veya kapanmış."); return; }
+      if (room.host.id === state.userId) { log("Kendi odana giremezsin."); return; }
+
+      // Aynı anda iki kişi girmesin diye transaction.
+      const tx = await runTransaction(roomRef, (cur) => {
+        if (cur === null) return null;
+        if (cur.status !== "waiting" || cur.host.id === state.userId) return undefined;
+        return { ...cur, status: "matched", guest: { id: state.userId, username: state.username } };
+      });
+      if (!tx.committed || tx.snapshot.val()?.guest?.id !== state.userId) { log("Oda dolu veya kapanmış."); return; }
+
+      cancelQueue();
+      const hostIsWhite = Math.random() < 0.5;
+      const h = room.host;
+      await createMatch(
+        hostIsWhite ? h.id : state.userId, hostIsWhite ? h.username : state.username,
+        hostIsWhite ? state.userId : h.id, hostIsWhite ? state.username : h.username,
+        room.timeControlKey || "blitz_3_2"
+      );
+      log(`Odaya katıldın: ${code}`);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  CANLI İZLEME                                                       */
+    /* ------------------------------------------------------------------ */
+    function spectateMatch(mid) {
+      state.unsubs.push(onValue(ref(db, `matches/${mid}`), (snap) => {
+        if (!snap.exists() || state.matchId !== mid || state.mode !== "spectate") return;
+        const d = snap.val();
+        state.matchData = d;
+        if (d.status === "finished" && !state.gameOver) {
+          state.gameOver = true;
+          state.result = d.result || "*";
+          state.resultText = `${resultLabel(d.result)}${d.reason ? ` (${d.reason})` : ""}`;
+          log(`İzlenen maç bitti: ${state.resultText}`);
+        }
+        renderStatus();
+      }));
+      state.unsubs.push(onValue(ref(db, `matches/${mid}/moves`), (snap) => {
+        if (state.matchId === mid && state.mode === "spectate") syncMoves(snap.val());
+      }));
+      state.unsubs.push(onValue(ref(db, `matches/${mid}/chat`), (snap) => {
+        if (!snap.exists()) { el.chatList.innerHTML = ""; return; }
+        const msgs = Object.values(snap.val()).sort((a, b) => a.timestamp - b.timestamp);
+        el.chatList.innerHTML = msgs.map((m) => `<li><strong>${esc(m.senderName)}:</strong> ${esc(m.text)}</li>`).join("");
+      }));
+    }
+
+    async function startSpectate(rawId) {
+      if (!requireOnline()) return;
+      const mid = (rawId || "").trim();
+      if (!mid) { log("İzlemek için maç ID'si gir."); return; }
+      if (blockedByActiveMatch()) return;
+      let snap;
+      try { snap = await get(ref(db, `matches/${mid}`)); } catch (err) { log(`Maç okunamadı: ${err.message}`); return; }
+      if (!snap.exists()) { log("Maç bulunamadı."); return; }
+      cancelQueue(); cancelRoom();
+      resetGame("spectate");
+      state.matchId = mid;
+      state.matchData = snap.val();
+      state.orientation = "white";
+      renderAll();
+      spectateMatch(mid);
+      log(`Maç izleniyor: ${state.matchData.white.username} vs ${state.matchData.black.username}`);
+    }
+
+    function stopSpectate() {
+      if (state.mode !== "spectate") return;
+      resetGame("idle");
+      renderAll();
+      log("İzleme bırakıldı.");
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  FAIR PLAY (ANTİ-CHEAT ÖZETİ)                                       */
+    /* ------------------------------------------------------------------ */
+    function buildFairPlaySummary({ tabSwitches = 0, suspiciousMoves = 0, totalMoves = 1 }) {
+      const ratio = suspiciousMoves / Math.max(1, totalMoves);
+      const tabPenalty = Math.max(0, tabSwitches - 3) * 3;
+      const speedPenalty = Math.round(ratio * 60) + suspiciousMoves * 4;
+      const score = Math.max(0, 100 - tabPenalty - speedPenalty);
+      return { fairPlayScore: score, flagged: score < 65, tabSwitches, suspiciousMoves };
+    }
+
+    async function reportFairPlay(data) {
+      const mid = state.matchId;
+      const count = (id) => state.movesHistory.filter((m) => m.by === id).length;
+      const mine = buildFairPlaySummary({ tabSwitches: state.tabSwitches, suspiciousMoves: state.suspiciousCount, totalMoves: count(state.userId) });
+      await update(ref(db, `matches/${mid}/fairplay/${state.userId}`), mine);
+      log(`Fair-play skorun: ${mine.fairPlayScore}/100${mine.flagged ? " (işaretlendi)" : ""}`);
+      const oppId = data.white.id === state.userId ? data.black.id : data.white.id;
+      const f = data.flags?.[oppId];
+      if (f) {
+        const opp = buildFairPlaySummary({ tabSwitches: f.tabSwitches || 0, suspiciousMoves: f.fastMoves || 0, totalMoves: count(oppId) });
+        if (opp.flagged) log(`Rakibin fair-play skoru düşük: ${opp.fairPlayScore}/100 (sekme: ${opp.tabSwitches}, hızlı hamle: ${opp.suspiciousMoves})`);
+      }
+    }
+
+    $("btnCreateRoom").addEventListener("click", createPrivateRoom);
+    $("btnJoinRoom").addEventListener("click", () => joinPrivateRoom($("roomCodeInput").value));
+    $("roomCodeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") joinPrivateRoom($("roomCodeInput").value); });
+    $("btnSpectate").addEventListener("click", () => startSpectate($("spectateInput").value));
+    $("btnStopSpectate").addEventListener("click", stopSpectate);
+
+    el.board.addEventListener("click", (e) => {
+      const cell = e.target.closest(".sq");
+      if (cell) handleSquareClick(cell.dataset.sq);
+    });
+    el.board.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      state.premove = null; state.selectedSq = null;
+      renderBoard();
+    });
+
+    el.movesBox.addEventListener("click", (e) => {
+      const mv = e.target.closest(".mv");
+      if (!mv) return;
+      stopAutoReplay();
+      state.replayIndex = Number(mv.dataset.idx);
+      state.selectedSq = null;
+      renderAll();
+    });
+
+    $("btnFindMatch").addEventListener("click", async () => {
+      if (!requireOnline()) return;
+      if (state.queueKey) { cancelQueue(); log("Kuyruktan çıkıldı."); return; }
+      if (blockedByActiveMatch()) return;
+
+      const tcKey = el.timeControl.value, tc = TIME_CONTROLS[tcKey];
+      const qRef = ref(db, `matchmaking/${tcKey}`);
+      const myKey = push(qRef).key;
+      let opp = null;
+      try {
+        await runTransaction(qRef, (cur) => {
+          opp = null;
+          const q = cur ? { ...cur } : {};
+          for (const k of Object.keys(q)) if (q[k].playerId === state.userId) delete q[k];
+          const oppKey = Object.keys(q).find((k) => q[k].playerId !== state.userId);
+          if (oppKey) { opp = q[oppKey]; delete q[oppKey]; }
+          else q[myKey] = { playerId: state.userId, username: state.username, joinedAt: Date.now() };
+          return Object.keys(q).length ? q : null;
+        });
+      } catch (err) { log(`Eşleşme hatası: ${err.message}`); return; }
+
+      if (opp) {
+        const isWhite = Math.random() < 0.5;
+        await createMatch(
+          isWhite ? state.userId : opp.playerId, isWhite ? state.username : opp.username,
+          isWhite ? opp.playerId : state.userId, isWhite ? opp.username : state.username,
+          tcKey
+        );
+        log("Rakip bulundu!");
+      } else {
+        state.queueTc = tcKey; state.queueKey = myKey;
+        onDisconnect(ref(db, `matchmaking/${tcKey}/${myKey}`)).remove();
+        log(`${tc.label} kuyruğuna girildi, rakip bekleniyor... (iptal için tekrar "Maç Bul")`);
+      }
+    });
+
+    $("btnBotGame").addEventListener("click", startBotGame);
+    $("btnSolvePuzzle").addEventListener("click", startPuzzle);
+
+    $("btnOfferDraw").addEventListener("click", async () => {
+      if (state.gameOver) return;
+      if (state.mode === "bot") {
+        if (botEvalForBot() <= 50) endLocalGame("1/2-1/2", "Anlaşmalı beraberlik");
+        else log("Bot beraberlik teklifini reddetti.");
+        return;
+      }
+      if (state.mode !== "online" || !state.matchId) { log("Beraberlik teklifi sadece bot veya online maçlarda."); return; }
+      if (state.matchData?.drawOffer?.status === "pending" && state.matchData.drawOffer.by === state.userId) { log("Zaten bekleyen bir teklifin var."); return; }
+      await set(ref(db, `matches/${state.matchId}/drawOffer`), { by: state.userId, status: "pending", at: Date.now() });
+      log("Beraberlik teklifi gönderildi.");
+    });
+
+    $("btnResign").addEventListener("click", async () => {
+      if (state.gameOver) return;
+      if (state.mode === "bot") {
+        if (!confirm("Terk etmek istiyor musun?")) return;
+        endLocalGame(state.botColor === "w" ? "1-0" : "0-1", "Terk");
+        return;
+      }
+      if (state.mode !== "online" || !state.matchData) { log("Terk edilecek aktif maç yok."); return; }
+      if (!confirm("Terk etmek istiyor musun?")) return;
+      const wId = state.matchData.white.id, bId = state.matchData.black.id;
+      const winnerId = state.userId === wId ? bId : wId;
+      await finalizeOnlineMatch(wId, bId, winnerId, false, winnerId === wId ? "1-0" : "0-1", "Terk");
+    });
+
+    function buildPgn() {
+      const c = state.chess;
+      const d = new Date();
+      const date = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+      let white = "?", black = "?";
+      if (state.mode === "online" && state.matchData) { white = state.matchData.white.username; black = state.matchData.black.username; }
+      else if (state.mode === "bot") {
+        const bot = `Bot (${state.botLevel})`;
+        white = state.botColor === "w" ? bot : state.username;
+        black = state.botColor === "b" ? bot : state.username;
+      }
+      try { c.header("Event", "mit.chess", "Site", "mit.chess", "Date", date, "White", white, "Black", black, "Result", state.result || "*"); } catch (_) {}
+      return c.pgn();
+    }
+
+    $("btnCopyPgn").addEventListener("click", () => {
+      if (!state.chess.history().length) { log("Henüz hamle yok."); return; }
+      copyText(buildPgn());
+      log("PGN panoya kopyalandı.");
+    });
+
+    function replayStep(dir) {
+      if (!state.movesHistory.length) return;
+      stopAutoReplay();
+      state.replayIndex = Math.max(-1, Math.min(state.movesHistory.length - 1, state.replayIndex + dir));
+      state.selectedSq = null;
+      renderAll();
+    }
+    $("btnReplayPrev").addEventListener("click", () => replayStep(-1));
+    $("btnReplayNext").addEventListener("click", () => replayStep(1));
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+      if (e.key === "ArrowLeft") replayStep(-1);
+      if (e.key === "ArrowRight") replayStep(1);
+    });
+
+    $("btnAutoReplay").addEventListener("click", () => {
+      if (state.autoReplayTimer) { stopAutoReplay(); log("Oto tekrar durduruldu."); return; }
+      if (!state.movesHistory.length) return;
+      state.replayIndex = -1;
+      state.selectedSq = null;
+      renderAll();
+      state.autoReplayTimer = setInterval(() => {
+        if (state.replayIndex >= state.movesHistory.length - 1) { stopAutoReplay(); return; }
+        state.replayIndex += 1;
+        renderAll();
+      }, 800);
+      log("Oto tekrar başlatıldı.");
+    });
+
+    el.btnSound.textContent = soundEnabled ? "🔊 Ses" : "🔇 Ses";
+    el.btnSound.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      el.btnSound.textContent = soundEnabled ? "🔊 Ses" : "🔇 Ses";
+      try { localStorage.setItem("mitchess_sound", soundEnabled ? "on" : "off"); } catch (_) {}
+    });
+
+    async function sendChat() {
+      if (state.mode !== "online" || !state.matchId) { log("Sohbet sadece online maçlarda çalışır."); return; }
+      const txt = el.chatInput.value.trim();
+      if (!txt) return;
+      await push(ref(db, `matches/${state.matchId}/chat`), {
+        senderId: state.userId, senderName: state.username, text: txt.slice(0, 200), timestamp: Date.now()
+      });
+      el.chatInput.value = "";
+    }
+    $("btnSendChat").addEventListener("click", sendChat);
+    el.chatInput.addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
+
+    el.usernameInput.addEventListener("change", () => {
+      const n = cleanName(el.usernameInput.value);
+      if (!n) { el.usernameInput.value = state.username; return; }
+      state.username = n;
+      el.usernameInput.value = n;
+      if (FIREBASE_READY && state.userId) update(ref(db, `users/${state.userId}`), { username: n }).catch(() => {});
+    });
+
+    el.profileInfo.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-copy]");
+      if (t) { copyText(t.dataset.copy); log("ID kopyalandı."); }
+    });
+    el.friendList.addEventListener("click", (e) => {
+      const li = e.target.closest("li.pick");
+      if (li) { el.friendIdInput.value = li.dataset.id; log("Arkadaş ID'si kutuya yazıldı."); }
+    });
+
+    $("btnAddFriend").addEventListener("click", async () => {
+      if (!requireOnline()) return;
+      const fid = el.friendIdInput.value.trim();
+      if (!fid || fid === state.userId) { log("Geçerli bir arkadaş ID'si gir."); return; }
+      const u = await get(ref(db, `users/${fid}`));
+      if (!u.exists()) { log("Bu ID ile kullanıcı bulunamadı."); return; }
+      await update(ref(db), {
+        [`friends/${state.userId}/${fid}`]: { addedAt: Date.now() },
+        [`friends/${fid}/${state.userId}`]: { addedAt: Date.now() }
+      });
+      log(`Arkadaş eklendi: ${u.val().username}`);
+    });
+
+    $("btnChallenge").addEventListener("click", async () => {
+      if (!requireOnline()) return;
+      const tid = el.friendIdInput.value.trim();
+      if (!tid || tid === state.userId) { log("Meydan okumak için arkadaş ID'si gir."); return; }
+      const u = await get(ref(db, `users/${tid}`));
+      if (!u.exists()) { log("Bu ID ile kullanıcı bulunamadı."); return; }
+      await set(push(ref(db, `challenges/${tid}`)), {
+        challengerId: state.userId, challengerName: state.username,
+        timeControlKey: el.timeControl.value, status: "pending", createdAt: Date.now()
+      });
+      log(`Meydan okuma gönderildi: ${u.val().username}`);
+    });
+
+    el.challengeList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || !requireOnline()) return;
+      const cRef = ref(db, `challenges/${state.userId}/${btn.dataset.cid}`);
+      if (btn.dataset.act === "decline") { await remove(cRef); log("Davet reddedildi."); return; }
+      if (blockedByActiveMatch()) return;
+      const snap = await get(cRef);
+      if (!snap.exists()) return;
+      const ch = snap.val();
+      await remove(cRef);
+      await createMatch(ch.challengerId, ch.challengerName, state.userId, state.username, ch.timeControlKey || "blitz_3_2");
+      log("Davet kabul edildi.");
+    });
+
+    $("btnCreateTourney").addEventListener("click", async () => {
+      if (!requireOnline()) return;
+      if (state.tournament) { log("Zaten aktif bir arena var, ona katılabilirsin."); return; }
+      const tRef = push(ref(db, "tournaments"));
+      await set(tRef, { title: "Arena (60 dk)", createdAt: nowMs(), endsAt: nowMs() + 60 * 60 * 1000, standings: {} });
+      log(`Turnuva oluşturuldu: ${tRef.key}`);
+    });
+
+    $("btnJoinTourney").addEventListener("click", async () => {
+      if (!requireOnline()) return;
+      const t = state.tournament;
+      if (!t) { log("Katılınacak aktif turnuva yok."); return; }
+      if (t.standings?.[state.userId]) { log("Bu turnuvaya zaten katıldın."); return; }
+      await set(ref(db, `tournaments/${t.id}/standings/${state.userId}`), { username: state.username, points: 0, streak: 0 });
+      log("Turnuvaya katıldın. Puanlar online maç sonuçlarından otomatik işlenir.");
+    });
+
+    function applyTheme(val) {
+      document.documentElement.dataset.theme = val === "classic" ? "" : val;
+      try { localStorage.setItem("mitchess_theme", val); } catch (_) {}
+    }
+    el.themeSelect.addEventListener("change", (e) => applyTheme(e.target.value));
+    try {
+      const saved = localStorage.getItem("mitchess_theme");
+      if (saved && ["classic", "slate", "ocean"].includes(saved)) { el.themeSelect.value = saved; applyTheme(saved); }
+    } catch (_) {}
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state.mode === "online" && !state.gameOver) {
+        state.tabSwitches += 1;
+        log(`Sekme değişimi tespit edildi (#${state.tabSwitches}).`);
+      }
+    });
+
+    /* ------------------------------------------------------------------ */
+    /*  BAŞLAT                                                             */
+    /* ------------------------------------------------------------------ */
+    renderAll();
+    setInterval(tick, 250);
+    tick();
+    if (FIREBASE_READY) {
+      initUser().catch((err) => log(`Başlatma hatası: ${err.message}`));
+    } else {
+      el.profileInfo.textContent = "Çevrimdışı mod: Firebase ayarları doldurulmadı.";
+      log("Firebase ayarları (apiKey, authDomain, messagingSenderId, appId) doldurulmadı. Bot, bulmaca ve analiz tahtası çalışır; online özellikler kapalı.");
+    }
+  </script>
+</body>
+</html>
