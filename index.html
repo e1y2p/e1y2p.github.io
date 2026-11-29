@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
   <meta name="theme-color" content="#211f1c" />
-  <title>mit.chess — Satranç Oyna</title>
+  <title>mit.chess</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     :root { --bg: #312e2b; --panel: #262421; --panel2: #2b2926; --line: #3d3a37; --text: #f1f1f1; --muted: #a7a6a2; --green: #81b64c; --green-d: #5d8a35; --light: #eeeed2; --dark: #769656; }
@@ -178,6 +178,8 @@
     .authbox .linkbtn { background: transparent; color: var(--muted); font-weight: 600; text-decoration: underline; padding: 8px; width: 100%; font-size: .85rem; }
     .autherr { color: #ff8a80; font-size: .86rem; min-height: 1.2em; margin: 2px 0 6px; line-height: 1.4; }
     .autherr.ok { color: #9ad36a; }
+    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1f1d1b; border: 1px solid var(--line); color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 120; max-width: 90vw; font-size: .88rem; box-shadow: 0 8px 30px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .2s; text-align: center; }
+    .toast.show { opacity: 1; }
     @media (max-width: 1050px) {
       .play-grid { grid-template-columns: 1fr; }
       .boardcol { width: 100%; }
@@ -453,6 +455,7 @@
     </div>
   </div>
 
+  <div id="toast" class="toast"></div>
   <div id="promoModal" class="promo"></div>
 
 <script type="module">
@@ -625,7 +628,7 @@
       movesHistory: [], replayIndex: -1, autoReplayTimer: null,
       lastMoveTime: Date.now(), tabSwitches: 0, suspiciousCount: 0,
       unsubs: [], finishedFor: null, finalizing: false, handledDraw: null,
-      queueTc: null, queueKey: null, roomCode: null, users: {}, presence: {}, friendIds: [], resultDismissed: false,
+      queueTc: null, queueKey: null, roomCode: null, users: {}, presence: {}, friendIds: [], resultDismissed: false, queueUnsub: null, pairing: false,
       tournament: null, puzzle: null, puzzleIdx: 0, promoPending: false,
       serverOffset: 0
     };
@@ -650,12 +653,23 @@
     const humanLetter = () => (state.botColor === "w" ? "b" : "w");
     const isLive = () => state.replayIndex >= state.movesHistory.length - 1;
 
+    let toastTimer = null;
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 3500);
+    }
+
     function log(msg) {
       const div = document.createElement("div");
       div.textContent = `[${new Date().toLocaleTimeString("tr-TR")}] ${msg}`;
       el.logBox.appendChild(div);
       while (el.logBox.children.length > 200) el.logBox.removeChild(el.logBox.firstChild);
       el.logBox.scrollTop = el.logBox.scrollHeight;
+      if (!/^(Uyarı|Sekme)/.test(msg)) toast(msg);
     }
 
     function requireOnline() {
@@ -754,6 +768,7 @@
         if (state.mode === "idle") txt += " (analiz tahtası)";
         if (state.mode === "spectate") txt += " (izleyici)";
       }
+      if (state.queueKey && state.mode !== "online") txt = "🔎 Rakip aranıyor… (iptal için Oyna düğmesine dokun)";
       if (!isLive()) txt += "  •  Geçmiş konum görüntüleniyor";
       el.statusLine.textContent = txt;
       el.statusLine.classList.toggle("over", state.gameOver);
@@ -1237,7 +1252,7 @@
     /* ------------------------------------------------------------------ */
     /*  ONLINE MAÇ                                                         */
     /* ------------------------------------------------------------------ */
-    async function createMatch(whiteId, whiteName, blackId, blackName, tcKey) {
+    async function createMatch(whiteId, whiteName, blackId, blackName, tcKey, extra = {}) {
       const tc = TIME_CONTROLS[tcKey] || TIME_CONTROLS.blitz_3_2;
       const mid = push(ref(db, "matches")).key;
       await update(ref(db), {
@@ -1248,7 +1263,8 @@
           turn: "white", lastTurnTimestamp: nowMs(), createdAt: nowMs()
         },
         [`activeMatch/${whiteId}`]: mid,
-        [`activeMatch/${blackId}`]: mid
+        [`activeMatch/${blackId}`]: mid,
+        ...extra
       });
       return mid;
     }
@@ -1257,6 +1273,7 @@
       if (state.queueKey && state.queueTc && db) {
         remove(ref(db, `matchmaking/${state.queueTc}/${state.queueKey}`)).catch(() => {});
       }
+      if (state.queueUnsub) { state.queueUnsub(); state.queueUnsub = null; }
       state.queueKey = null;
       state.queueTc = null;
       $("btnFindMatch").textContent = "Oyna";
@@ -1611,7 +1628,7 @@
       onValue(ref(db, `activeMatch/${state.userId}`), (s) => {
         const mid = s.val();
         if (mid && mid !== state.matchId) {
-          state.queueKey = null; state.queueTc = null; $("btnFindMatch").textContent = "Oyna";
+          if (state.queueUnsub) { state.queueUnsub(); state.queueUnsub = null; } state.queueKey = null; state.queueTc = null; $("btnFindMatch").textContent = "Oyna";
           if (state.roomCode) {
             const rc = state.roomCode;
             state.roomCode = null;
@@ -1837,40 +1854,49 @@
       renderAll();
     });
 
+    // Eşleşme: herkes kendi UID'siyle kuyruğa yazılır. Kuyrukta başka biri görünce
+    // UID'si küçük olan taraf maçı kurar, diğeri bekler (iki kişi aynı anda maç kurmaz).
+    const QUEUE_TTL = 15 * 60 * 1000;
+
+    function tryPair(q) {
+      if (!state.queueKey || state.pairing || !q || !q[state.userId]) return;
+      const now = nowMs();
+      const others = Object.entries(q)
+        .filter(([k, v]) => k !== state.userId && v && v.playerId === k && now - (v.joinedAt || 0) < QUEUE_TTL)
+        .sort((x, y) => (x[1].joinedAt || 0) - (y[1].joinedAt || 0));
+      if (!others.length) return;
+      const [oppId, opp] = others[0];
+      if (state.userId > oppId) return;
+      state.pairing = true;
+      const tcKey = state.queueTc;
+      const iWhite = Math.random() < 0.5;
+      createMatch(
+        iWhite ? state.userId : oppId, iWhite ? state.username : opp.username,
+        iWhite ? oppId : state.userId, iWhite ? opp.username : state.username,
+        tcKey,
+        { [`matchmaking/${tcKey}/${state.userId}`]: null, [`matchmaking/${tcKey}/${oppId}`]: null }
+      ).then(() => log("Rakip bulundu!"))
+        .catch((err) => log(`Eşleşme hatası: ${err.message}`))
+        .finally(() => { state.pairing = false; });
+    }
+
     $("btnFindMatch").addEventListener("click", async () => {
       if (!requireOnline()) return;
-      if (state.queueKey) { cancelQueue(); log("Kuyruktan çıkıldı."); return; }
+      if (state.queueKey) { cancelQueue(); log("Kuyruktan çıkıldı."); renderStatus(); return; }
       if (blockedByActiveMatch()) return;
-
       const tcKey = el.timeControl.value, tc = TIME_CONTROLS[tcKey];
-      const qRef = ref(db, `matchmaking/${tcKey}`);
-      const myKey = push(qRef).key;
-      let opp = null;
+      const myRef = ref(db, `matchmaking/${tcKey}/${state.userId}`);
       try {
-        await runTransaction(qRef, (cur) => {
-          opp = null;
-          const q = cur ? { ...cur } : {};
-          for (const k of Object.keys(q)) if (q[k].playerId === state.userId) delete q[k];
-          const oppKey = Object.keys(q).find((k) => q[k].playerId !== state.userId);
-          if (oppKey) { opp = q[oppKey]; delete q[oppKey]; }
-          else q[myKey] = { playerId: state.userId, username: state.username, joinedAt: Date.now() };
-          return Object.keys(q).length ? q : null;
-        });
+        await set(myRef, { playerId: state.userId, username: state.username, joinedAt: nowMs() });
       } catch (err) { log(`Eşleşme hatası: ${err.message}`); return; }
-
-      if (opp) {
-        const isWhite = Math.random() < 0.5;
-        await createMatch(
-          isWhite ? state.userId : opp.playerId, isWhite ? state.username : opp.username,
-          isWhite ? opp.playerId : state.userId, isWhite ? opp.username : state.username,
-          tcKey
-        );
-        log("Rakip bulundu!");
-      } else {
-        state.queueTc = tcKey; state.queueKey = myKey; $("btnFindMatch").textContent = "Aranıyor… (iptal için dokun)";
-        onDisconnect(ref(db, `matchmaking/${tcKey}/${myKey}`)).remove();
-        log(`${tc.label} kuyruğuna girildi, rakip bekleniyor... (iptal için tekrar "Maç Bul")`);
-      }
+      onDisconnect(myRef).remove();
+      state.queueTc = tcKey;
+      state.queueKey = state.userId;
+      state.pairing = false;
+      $("btnFindMatch").textContent = "Aranıyor… (iptal için dokun)";
+      state.queueUnsub = onValue(ref(db, `matchmaking/${tcKey}`), (snap) => tryPair(snap.val()));
+      log(`${tc.label} için rakip aranıyor…`);
+      renderStatus();
     });
 
     $("btnBotGame").addEventListener("click", startBotGame);
